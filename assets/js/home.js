@@ -4,7 +4,7 @@ document.documentElement.classList.add('js');
 const head=document.getElementById('head');addEventListener('scroll',()=>head.classList.toggle('s',scrollY>10),{passive:true});
 
 // hero story: website (cursor taps) -> phone rings, AI answers -> order lands. Word + chips follow along.
-const bs=[...document.querySelectorAll('.rot b')],chips=[...document.querySelectorAll('#chips3 span')],scene=document.getElementById('scene');
+const bs=[...document.querySelectorAll('.rot b')],chips=[...document.querySelectorAll('#chips3 > li')],scene=document.getElementById('scene');
 const cur=document.getElementById('cur'),rip=document.getElementById('rip'),bbs=[...document.querySelectorAll('#talk .bb')];
 let wi=0,T=[];
 function word(n){if(n===wi)return;const o=bs[wi];o.classList.remove('on');o.classList.add('out');setTimeout(()=>o.classList.remove('out'),650);wi=n;bs[wi].classList.add('on');chips.forEach((c,i)=>c.classList.toggle('on',i===n))}
