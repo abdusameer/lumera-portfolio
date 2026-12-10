@@ -373,3 +373,46 @@ html:not(.js) .af-nojs { display: block; }
   .hero-copy{gap:clamp(14px,2vh,22px)}
   .steps3{gap:2px} .steps3 li{padding:clamp(7px,1.1vh,12px) 14px}
 }
+
+/* hero step 0: found on Google / ads / AI (before the website) */
+.sc-find{left:16%;top:10%;width:62%;z-index:3;background:#fff;border-radius:2cqw;padding:1.8cqw;display:grid;gap:1.1cqw;box-shadow:0 4cqw 8cqw -2.5cqw rgba(30,25,15,.4),0 0 0 1px rgba(18,17,16,.06);opacity:0;transform:translateY(-6%) scale(.96);pointer-events:none}
+.scene[data-p="f"] .sc-find{opacity:1;transform:none}
+.scene[data-p="f"] .sc-web{opacity:.35;transform:scale(.95)}
+.sf-q{display:flex;align-items:center;gap:1.1cqw;height:4.6cqw;padding:0 1.6cqw;border-radius:3cqw;background:#F1EEE9;font-size:1.7cqw;color:var(--ink)}
+.sf-q svg{width:2cqw;height:2cqw;fill:none;stroke:#6b655c;stroke-width:2;stroke-linecap:round}
+.sf-r{border-radius:1.3cqw;padding:1.2cqw 1.4cqw;font-size:1.45cqw;line-height:1.35;color:var(--muted);opacity:0;transform:translateY(.8cqw);transition:opacity .45s,transform .5s var(--ease)}
+.scene[data-p="f"] .sf-r{opacity:1;transform:none} .scene[data-p="f"] .sf-map{transition-delay:.35s} .scene[data-p="f"] .sf-ai{transition-delay:.7s}
+.sf-r small{display:block;font-size:1.2cqw;font-weight:600;color:var(--ink);margin-bottom:.3cqw} .sf-r b{color:var(--ink)}
+.sf-ad{border:1px solid #E4DED4} .sf-ad b{display:block;font-size:1.9cqw;color:var(--cobalt)} .sf-ad span{display:block}
+.sf-map{display:flex;align-items:center;gap:1.2cqw;background:#F7F4EF} .sf-map div{flex:1} .sf-map b{display:block;font-size:1.6cqw} .sf-map em{font-style:normal;color:#B7791F;font-weight:600}
+.sf-map i{font-style:normal;font-size:1.25cqw;font-weight:600;color:var(--cobalt);border:1px solid #CFD5F5;border-radius:2cqw;padding:.5cqw 1.1cqw}
+.sf-ai{background:var(--cobalt-soft)} .sf-ai small{color:var(--cobalt)}
+.scene[data-p="f"]{--bx:24%;--by:29.5%}
+.scene:not([data-p="0"]):not([data-p="f"]) .cursor{opacity:0}
+.scene[data-p="f"] .cursor{opacity:1}
+@media(max-width:899px){
+  .sc-find{left:7%;width:86%;top:7%;padding:2.6cqw;gap:1.6cqw;border-radius:3cqw}
+  .sf-q{height:6.6cqw;font-size:2.5cqw;padding:0 2.2cqw} .sf-q svg{width:3cqw;height:3cqw}
+  .sf-r{font-size:2.15cqw;padding:1.8cqw 2cqw} .sf-r small{font-size:1.8cqw} .sf-ad b{font-size:2.8cqw} .sf-map b{font-size:2.4cqw} .sf-map i{font-size:1.9cqw}
+  .scene[data-p="f"]{--bx:20%;--by:25.5%}
+}
+
+/* 4 help cards: 2 x 2 */
+@media(min-width:900px){.needs{grid-template-columns:repeat(2,1fr)}}
+.need--grow{background:#EFE1EC}
+
+/* 5 packages: 3 columns, Everything spans two */
+@media(min-width:1180px){.packs{grid-template-columns:repeat(3,1fr)} .pack--all{grid-column:span 2}}
+@media(min-width:700px) and (max-width:1179px){.pack--all{grid-column:1/-1}}
+
+/* hero list of four: keep it compact */
+@media(min-width:900px){.steps3 li{padding:clamp(6px,.9vh,11px) 14px} .steps3 span{font-size:14.5px}}
+.scene[data-p="f"]{--bx:24.5%;--by:22%}
+@media(max-width:899px){.scene[data-p="f"]{--bx:20%;--by:21%}}
+@media(min-width:900px){
+  .steps3{grid-template-columns:1fr 1fr;max-width:580px;gap:6px}
+  .steps3 li{align-items:flex-start;padding:10px 12px}
+  .steps3 i{width:26px;height:26px;font-size:12px;margin-top:1px}
+  .steps3 b{font-size:16px} .steps3 span{font-size:14px;line-height:1.35}
+  .hero-copy .lead{max-width:none}
+}

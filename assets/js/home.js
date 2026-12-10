@@ -10,20 +10,26 @@ let wi=0,T=[];
 function word(n){if(n===wi)return;const o=bs[wi];o.classList.remove('on');o.classList.add('out');setTimeout(()=>o.classList.remove('out'),650);wi=n;bs[wi].classList.add('on');chips.forEach((c,i)=>c.classList.toggle('on',i===n))}
 const at=(ms,f)=>T.push(setTimeout(f,ms));
 function loop(){T.forEach(clearTimeout);T=[];
-  scene.dataset.p='0';scene.classList.remove('answered','aim');at(250,()=>scene.classList.add('aim'));bbs.forEach(b=>b.classList.remove('in'));word(0);
-  at(1300,()=>{cur.classList.add('tap');rip.classList.remove('go');void rip.offsetWidth;rip.classList.add('go')});
-  at(1500,()=>cur.classList.remove('tap'));
-  at(2300,()=>{scene.dataset.p='1';word(1)});
-  at(3900,()=>scene.classList.add('answered'));
-  bbs.forEach((b,i)=>at(4300+i*900,()=>b.classList.add('in')));
-  at(8000,()=>{scene.dataset.p='2';word(2)});
-  at(9800,()=>scene.dataset.p='3');
-  at(13000,loop);
+  // 0 found (ad / Google listing / AI answer) -> 1 website -> 2 receptionist answers -> 3 order lands in the CRM
+  scene.dataset.p='f';scene.classList.remove('answered');scene.classList.add('aim');bbs.forEach(b=>b.classList.remove('in'));word(0);
+  const tap=ms=>{at(ms,()=>{cur.classList.add('tap');rip.classList.remove('go');void rip.offsetWidth;rip.classList.add('go')});at(ms+200,()=>cur.classList.remove('tap'))};
+  tap(1800);
+  at(2600,()=>{scene.dataset.p='0';word(1)});
+  tap(3900);
+  at(4900,()=>{scene.dataset.p='1';word(2)});
+  at(6500,()=>scene.classList.add('answered'));
+  bbs.forEach((b,i)=>at(6900+i*900,()=>b.classList.add('in')));
+  at(10600,()=>{scene.dataset.p='2';word(3)});
+  at(12400,()=>scene.dataset.p='3');
+  at(15600,loop);
 }
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){scene.dataset.p='3';scene.classList.add('answered');bbs.forEach(b=>b.classList.add('in'))}
-else{loop();
+else{
+  // start the story once the black opening has wiped away (and the hero has faded in), so the first step isn't missed
+  let started=false;const go=d=>{if(started)return;started=true;setTimeout(loop,d)};
+  if(document.documentElement.classList.contains('opening')){document.addEventListener('lumera:opened',()=>go(900),{once:true});setTimeout(()=>go(0),5000)}else go(0);
   // gentle depth on mouse move (desktop only)
-  if(matchMedia('(pointer:fine)').matches){const L=[['.sc-web',-6],['.sc-phone',12],['.sc-note',9]].map(([q,k])=>[scene.querySelector(q),k]);
+  if(matchMedia('(pointer:fine)').matches){const L=[['.sc-web',-6],['.sc-phone',12],['.sc-note',9],['.sc-find',7]].map(([q,k])=>[scene.querySelector(q),k]);
     scene.addEventListener('pointermove',e=>{const r=scene.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
       L.forEach(([el,k])=>el.style.translate=`${x*k}px ${y*k}px`)});
     scene.addEventListener('pointerleave',()=>L.forEach(([el])=>el.style.translate=''));}
