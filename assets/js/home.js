@@ -42,3 +42,16 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
 document.getElementById('ef').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);
   const body=`Name: ${f.get('n')}\nEmail: ${f.get('e')}\nWebsite: ${f.get('w')}\n\n${f.get('m')}`;
   location.href='mailto:contact@lumeracreative.agency?subject='+encodeURIComponent('Inquiry from '+f.get('n'))+'&body='+encodeURIComponent(body);});
+
+// work cards: a site's recordings play only while its card is the one showing (not off screen, not covered by the next card)
+const vcards=[...document.querySelectorAll('.pcard')];
+if(document.querySelector('.devs video')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  let vt=false;
+  const syncVids=()=>{vt=false;vcards.forEach((c,i)=>{const vs=c.querySelectorAll('video');if(!vs.length)return;
+    const r=c.getBoundingClientRect(),n=vcards[i+1];
+    const inView=r.top<innerHeight*.75&&r.bottom>innerHeight*.25;
+    const covered=n&&n.getBoundingClientRect().top<r.top+r.height*.45;
+    vs.forEach(v=>{if(inView&&!covered){if(v.paused){v.preload='auto';v.play().catch(()=>{})}}else if(!v.paused)v.pause()})})};
+  addEventListener('scroll',()=>{if(!vt){vt=true;requestAnimationFrame(syncVids)}},{passive:true});
+  addEventListener('resize',syncVids);syncVids();
+}
