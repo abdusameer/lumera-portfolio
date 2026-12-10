@@ -55,3 +55,14 @@ if(document.querySelector('.devs video')&&!matchMedia('(prefers-reduced-motion: 
   addEventListener('scroll',()=>{if(!vt){vt=true;requestAnimationFrame(syncVids)}},{passive:true});
   addEventListener('resize',syncVids);syncVids();
 }
+
+// footer: copy the email address
+document.querySelectorAll('[data-copy]').forEach(btn=>btn.addEventListener('click',async()=>{
+  const status=btn.parentElement.querySelector('.copy-status'),label=btn.dataset.label||(btn.dataset.label=btn.textContent);
+  let ok=false;
+  try{await navigator.clipboard.writeText(btn.dataset.copy);ok=true}catch(e){
+    const ta=document.createElement('textarea');ta.value=btn.dataset.copy;ta.setAttribute('readonly','');ta.className='visually-hidden';
+    document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e2){}ta.remove()}
+  btn.textContent=ok?'Copied':label;if(status)status.textContent=ok?'Email address copied.':'Copy didn’t work. Select the address instead.';
+  setTimeout(()=>{btn.textContent=label;if(status)status.textContent=''},2200);
+}));

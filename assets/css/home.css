@@ -305,3 +305,45 @@ html:not(.js) .af-nojs { display: block; }
   .pcard{height:auto;min-height:0} .pvis{min-height:300px} .pinfo{gap:10px}
 }
 @media(prefers-reduced-motion:reduce){.pvis.kb img{animation:none}}
+
+/* "What do you need help with?" (carried over from the previous homepage) */
+.help{background:var(--sunk)}
+.help-lead{max-width:46ch;color:var(--muted);font-size:clamp(17px,1.6vw,20px);margin-top:14px}
+.needs{display:grid;gap:18px}
+@media(min-width:900px){.needs{grid-template-columns:repeat(3,1fr)}}
+.need{display:flex;flex-direction:column;gap:22px;padding:32px 30px;border-radius:26px;background:#DCE5EE}
+.need--calls{background:#F2DECC} .need--leads{background:#DFE5D2}
+.need-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.75);margin-bottom:24px}
+.need-icon svg{width:26px;height:26px}
+.need h3{font-size:clamp(24px,2.3vw,30px);line-height:1.15;letter-spacing:-.02em;font-weight:500;margin-bottom:12px}
+.need>div>p{color:var(--ink-2);font-size:17px;line-height:1.6}
+.need ul{list-style:none;margin:0;padding:0;border-top:1px solid rgba(18,17,16,.12)}
+.need li{border-bottom:1px solid rgba(18,17,16,.12)}
+.need li a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;text-decoration:none;font-weight:500;font-size:17px}
+.need li a small{font-size:13px;font-weight:600;color:var(--ink-2)}
+.need li a:hover span{transform:translateX(4px)} .need li a span{transition:transform .3s var(--ease)}
+.arrow-link{margin-top:auto;font-weight:600;text-decoration:none;font-size:17px}
+.arrow-link span{display:inline-block;transition:transform .3s var(--ease)} .arrow-link:hover span{transform:translateX(4px)}
+
+/* full questions list */
+.faq-list{border-bottom:1px solid var(--line)}
+.faq-list details{padding:0}
+.faq-list summary{align-items:center;gap:20px;padding:24px 0;font-size:clamp(17px,1.7vw,21px);font-weight:500}
+.faq-list summary::after{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line-strong);font-size:22px;transition:transform .3s var(--ease)}
+.faq-list details[open] summary::after{content:"+";transform:rotate(45deg)}
+.faq-list details>div{display:grid;gap:12px;padding:0 60px 26px 0}
+.faq-list details>div p{margin:0;max-width:68ch}
+
+/* footer columns */
+.foot-grid{display:grid;gap:36px;padding:44px 0;border-bottom:1px solid rgba(244,241,236,.14)}
+@media(min-width:860px){.foot-grid{grid-template-columns:1.35fr 1fr 1fr}}
+.foot-grid h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:rgba(244,241,236,.7);margin-bottom:20px}
+.foot-grid ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.foot-grid ul a{text-decoration:none;font-size:18px} .foot-grid ul a:hover{color:var(--gold)}
+.foot-contact{display:grid;gap:20px;align-content:start}
+.foot-contact>p:first-of-type{color:rgba(244,241,236,.7);font-size:18px;max-width:34ch;line-height:1.5}
+.mail-line{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.mail-line>a{font-size:18px;text-underline-offset:.22em}
+.mail-line .copy{color:var(--bg);cursor:pointer;border-color:rgba(244,241,236,.4)}
+.copy-status{font-size:13px;color:rgba(244,241,236,.7)}
+.foot-legal{padding-top:26px}
