@@ -417,21 +417,15 @@ html:not(.js) .af-nojs { display: block; }
   .hero-copy .lead{max-width:none}
 }
 
-/* type (2026-12-10): Instrument Serif for headings, Inter for everything else. Instrument Serif has one weight, so headings sit at 400. */
+/* type (2026-12-10): Space Grotesk for headings, Inter for everything else. Both self-hosted (CSP font-src 'self'). */
 @font-face{font-family:"Inter";src:url("/assets/fonts/inter-latin.woff2") format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Instrument Serif";src:url("/assets/fonts/instrument-serif.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:"Instrument Serif";src:url("/assets/fonts/instrument-serif-italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
-:root{--sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--serif:"Instrument Serif",Georgia,"Times New Roman",serif}
-body{letter-spacing:-.005em}
-h2,.word,.hero-copy .lead,.pcard h3,.pack h3,.price,.need h3,.foot-top h2{font-family:var(--serif);font-weight:400}
-h2{letter-spacing:-.015em;line-height:.98}
-.foot-grid h2{font-family:var(--sans);font-weight:600}                      /* small uppercase column labels stay sans */
-.word{letter-spacing:-.03em;line-height:.86;font-size:min(29vw,24vh,260px)}   /* the serif is narrower, so it runs larger to span the hero */
-.hero-copy .lead{letter-spacing:-.01em;line-height:1.02;font-size:clamp(32px,3.9vw,50px)}
-.hero-copy .lead .rot b{font-weight:400;font-style:italic}
-.pcard h3{letter-spacing:-.02em}
-.pack h3{font-size:28px}
-.price{letter-spacing:-.01em}.price small{font-family:var(--sans)}
-.price.quote{font-size:40px}
-.need h3{font-size:clamp(28px,2.6vw,34px);letter-spacing:-.01em;line-height:1.05}
-.foot-top h2{letter-spacing:-.015em}
+@font-face{font-family:"Space Grotesk";src:url("/assets/fonts/space-grotesk.woff2") format("woff2");font-weight:300 700;font-display:swap}
+:root{--sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--display:"Space Grotesk","Inter",ui-sans-serif,system-ui,sans-serif}
+h1,h2,h3,.word,.hero-copy .lead,.price,.logo,.steps3 b,summary{font-family:var(--display)}
+.foot-grid h2{font-family:var(--sans)}                                       /* small uppercase column labels stay Inter */
+.word{font-weight:700;letter-spacing:-.06em}
+.hero-copy .lead,.hero-copy .lead .rot b{font-weight:500}
+h2,.pcard h3,.foot-top h2{font-weight:600;letter-spacing:-.035em}
+.need h3{font-weight:500}
+@media(max-width:899px){.word{font-size:min(23vw,200px)}}                    /* fill the phone width */
+.rot{padding-bottom:.14em}                                                  /* room for g/p descenders in Space Grotesk */
