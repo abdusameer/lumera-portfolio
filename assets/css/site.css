@@ -161,7 +161,7 @@ button { cursor: pointer; }
   animation: opening-away .4s 3.2s forwards; }                       /* if the script stops part-way, the page still shows */
 @keyframes opening-away { to { opacity: 0; visibility: hidden; } }
 .opening-inner { display: grid; justify-items: center; gap: 22px; width: min(82vw, 36rem); }
-.opening-screen .wm { height: auto; aspect-ratio: 2.1 / 1; }
+.opening-screen .wm { width: 100%; min-width: 0; height: auto; aspect-ratio: 2.1 / 1; }
 .opening-screen .wm svg { clip-path: inset(0 48%); opacity: 0; transform: scaleY(.3); transition: opacity .45s var(--ease), transform .7s var(--ease), clip-path .75s cubic-bezier(.65, 0, .25, 1); transition-delay: calc(var(--k) * 60ms); }
 .opening-screen .wm use { opacity: 0; transition: opacity .2s linear; transition-delay: calc(var(--k) * 60ms); }
 .opening-screen .wm .ln { transition: opacity .5s linear .15s; transition-delay: calc(150ms + var(--k) * 60ms); }   /* a clean full-height line per letter */
