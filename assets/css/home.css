@@ -503,3 +503,4 @@ h2,.pcard h3,.foot-top h2{font-weight:600;letter-spacing:-.035em}
 }
 .hero4 .wrap{max-width:1240px}                                                /* line up with the header and every other section */
 .hero4 .word,.hero4 .word:is(*){font-size:calc((min(100vw,1240px) - 2 * var(--g)) / 3.72)}
+.kicker{padding:7px 14px 7px 12px}.kicker i{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 25%,transparent);flex:none}
