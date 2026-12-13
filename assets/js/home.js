@@ -40,65 +40,92 @@ document.querySelectorAll('[data-copy]').forEach(btn=>btn.addEventListener('clic
   setTimeout(()=>{btn.textContent=label;if(status)status.textContent=''},2200);
 }));
 
-// project explorer: built from the work cards (which stay as the no-JS fallback). Pick a project on the left, see it on a laptop and a phone.
+// project explorer: built from the work cards (which stay as the no-JS fallback). Pick a project on the left, see it on a laptop
+// and a phone. The stage keeps the same elements and swaps their sources under a short fade, so nothing jumps.
 const xp=document.getElementById('xp');
 if(xp&&tiles.length){
   const P=tiles.map((t,i)=>{const q=s=>t.querySelector(s),vs=[...t.querySelectorAll('.devs video')],go=q('.pgo');
     return{i,el:t,name:q('h3').textContent,meta:q('.pmeta').firstChild.textContent.trim(),tag:q('.ptag')?.textContent||'',line:q('.pline').textContent,
       built:[...t.querySelectorAll('.pbuilt span')].map(x=>x.textContent),bgc:t.style.getPropertyValue('--bgc'),fg:t.style.getPropertyValue('--fg'),
-      url:q('.fbar span')?.textContent||'',vids:vs.map(v=>({src:v.querySelector('source').src,poster:v.poster})),
-      imgs:[...t.querySelectorAll('.trio img')].map(m=>({src:m.src,alt:m.alt})),
+      url:q('.fbar span')?.textContent||'',vids:vs.map(v=>({src:v.querySelector('source').getAttribute('src'),poster:v.getAttribute('poster')})),
+      imgs:[...t.querySelectorAll('.trio img')].map(m=>({src:m.getAttribute('src'),alt:m.alt})),
       go:go?{href:go.getAttribute('href')||'',text:go.textContent,soon:go.classList.contains('soon')}:null}});
-  const thumb=p=>p.vids[0]?.poster||p.imgs[0]?.src;
-  xp.innerHTML=`<div class="xp-rail" role="tablist" aria-label="Projects">${P.map(p=>`<button type="button" class="xp-tab" role="tab" id="xpt${p.i}" aria-controls="xps" aria-selected="false" tabindex="-1" data-i="${p.i}"><img src="${thumb(p)}" alt="" loading="lazy"><span><b>${p.name}</b><small>${p.tag} · ${p.meta}</small></span></button>`).join('')}</div>
-  <div class="xp-stage" id="xps" role="tabpanel" data-v="both"><span class="xp-hint" aria-hidden="true">Live preview</span><div class="xp-view"></div><div class="xp-info"></div></div>`;
-  const tabs=[...xp.querySelectorAll('.xp-tab')],stage=xp.querySelector('.xp-stage'),view=xp.querySelector('.xp-view'),info=xp.querySelector('.xp-info');
-  let cur=-1,v='both';
+  const esc=x=>x.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  xp.innerHTML=`<div class="xp-rail" role="tablist" aria-label="Projects">${P.map(p=>`<button type="button" class="xp-tab" role="tab" id="xpt${p.i}" aria-controls="xps" aria-selected="false" tabindex="-1" data-i="${p.i}"><img src="${p.vids[0]?.poster||p.imgs[0]?.src}" alt="" loading="lazy"><span><b>${esc(p.name)}</b><small>${esc(p.tag)} · ${esc(p.meta)}</small></span></button>`).join('')}</div>
+  <div class="xp-stage" id="xps" role="tabpanel" data-v="both"><span class="xp-hint" aria-hidden="true">Live preview</span>
+    <div class="xp-view">
+      <div class="xp-devs"><div class="xp-desk"><div class="fbar"><i></i><i></i><i></i><span></span></div><video muted loop playsinline preload="none"></video></div><div class="xp-phone"><video muted loop playsinline preload="none"></video></div></div>
+      <div class="xp-gal"><img class="main" alt=""><div class="xp-thumbs"></div></div>
+    </div>
+    <div class="xp-info"><div class="xp-txt"><p class="xp-n"></p><h3></h3><p class="xp-meta"><span class="xp-m"></span><span class="ptag"></span></p><p class="xp-meta xp-l"></p><ul class="xp-built"></ul></div>
+      <div class="xp-act"><div class="xp-seg" role="group" aria-label="Preview size"><button type="button" data-v="both" aria-pressed="true">Both</button><button type="button" data-v="desk" aria-pressed="false">Laptop</button><button type="button" data-v="phone" aria-pressed="false">Phone</button></div>
+        <a class="xp-go" target="_blank" rel="noopener"></a><button type="button" class="xp-nav" data-d="-1" aria-label="Previous project">←</button><button type="button" class="xp-nav" data-d="1" aria-label="Next project">→</button></div></div>
+  </div>`;
+  const $=s=>xp.querySelector(s),tabs=[...xp.querySelectorAll('.xp-tab')],stage=$('.xp-stage'),view=$('.xp-view'),info=$('.xp-info');
+  const dv=$('.xp-desk video'),pv=$('.xp-phone video'),seg=$('.xp-seg'),segB=[...seg.querySelectorAll('button')],go=$('.xp-go'),gmain=$('.xp-gal .main'),thumbs=$('.xp-thumbs');
+  let cur=-1,v='both',stageOn=false,swapT;
   const vis=()=>tabs.filter(t=>!t.hidden).map(t=>+t.dataset.i);
-  const playStage=()=>{const on=stageOn&&!still;view.querySelectorAll('video').forEach(x=>on?x.play().catch(()=>{}):x.pause())};
-  function pick(i,focus){cur=i;const p=P[i];
+  const playStage=()=>[dv,pv].forEach(x=>{if(stageOn&&!still&&x.getAttribute('src')&&stage.dataset.v!=='gal')x.play().catch(()=>{});else x.pause()});
+  const setVid=(el,m)=>{if(!m){el.removeAttribute('src');el.removeAttribute('poster');el.load();return}el.poster=m.poster;el.src=m.src;el.preload='auto'};
+  function fill(p){const list=vis(),k=list.indexOf(p.i);
+    stage.style.setProperty('--bgc',p.bgc);stage.style.setProperty('--fg',p.fg);stage.setAttribute('aria-labelledby','xpt'+p.i);
+    if(p.vids.length){stage.dataset.v=p.vids[1]?v:'desk';$('.fbar span').textContent=p.url;setVid(dv,p.vids[0]);setVid(pv,p.vids[1]);
+      dv.setAttribute('aria-label',p.name+' website on a laptop');pv.setAttribute('aria-label',p.name+' website on a phone')}
+    else{stage.dataset.v='gal';setVid(dv,null);setVid(pv,null);gmain.src=p.imgs[0].src;gmain.alt=p.imgs[0].alt;
+      thumbs.innerHTML=p.imgs.map((m,j)=>`<button type="button" aria-pressed="${j===0}" aria-label="Show ${esc(m.alt)}" data-j="${j}"><img src="${m.src}" alt=""></button>`).join('')}
+    seg.hidden=p.vids.length<2;
+    $('.xp-n').textContent=`${String(k+1).padStart(2,'0')} / ${String(list.length).padStart(2,'0')}`;$('.xp-info h3').textContent=p.name;
+    $('.xp-m').textContent=p.meta;$('.xp-info .ptag').textContent=p.tag;$('.xp-l').textContent=p.line;$('.xp-built').innerHTML=p.built.map(b=>`<li>${esc(b)}</li>`).join('');
+    go.hidden=!p.go;if(p.go){go.textContent=p.go.text;go.classList.toggle('soon',p.go.soon);if(p.go.soon){go.removeAttribute('href');go.setAttribute('aria-disabled','true')}else{go.href=p.go.href;go.removeAttribute('aria-disabled')}}
+    playStage();}
+  function pick(i,focus){if(i===cur&&!focus)return;const first=cur<0;cur=i;
     tabs.forEach(t=>{const on=+t.dataset.i===i;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;if(on&&focus)t.focus()});
-    stage.setAttribute('aria-labelledby','xpt'+i);stage.style.setProperty('--bgc',p.bgc);stage.style.setProperty('--fg',p.fg);
-    if(p.vids.length){stage.dataset.v=v;
-      view.innerHTML=`<div class="xp-desk xp-in"><div class="fbar"><i></i><i></i><i></i><span>${p.url}</span></div><video muted loop playsinline poster="${p.vids[0].poster}" src="${p.vids[0].src}" aria-label="${p.name} website on a laptop"></video></div>`+
-        (p.vids[1]?`<div class="xp-phone xp-in"><video muted loop playsinline poster="${p.vids[1].poster}" src="${p.vids[1].src}" aria-label="${p.name} website on a phone"></video></div>`:'');}
-    else{stage.dataset.v='gal';
-      view.innerHTML=`<div class="xp-gal xp-in"><img class="main" src="${p.imgs[0].src}" alt="${p.imgs[0].alt}"><div class="xp-thumbs">${p.imgs.map((m,j)=>`<button type="button" aria-pressed="${j===0}" aria-label="Show ${m.alt}" data-j="${j}"><img src="${m.src}" alt=""></button>`).join('')}</div></div>`;
-      view.querySelectorAll('.xp-thumbs button').forEach(b=>b.addEventListener('click',()=>{const m=p.imgs[+b.dataset.j],main=view.querySelector('.main');main.src=m.src;main.alt=m.alt;
-        view.querySelectorAll('.xp-thumbs button').forEach(x=>x.setAttribute('aria-pressed',x===b))}));}
-    const list=vis(),k=list.indexOf(i);
-    info.innerHTML=`<div class="xp-in"><p class="xp-n">${String(k+1).padStart(2,'0')} / ${String(list.length).padStart(2,'0')}</p><h3>${p.name}</h3><p class="xp-meta">${p.meta}<span class="ptag">${p.tag}</span></p><p class="xp-meta">${p.line}</p><ul class="xp-built">${p.built.map(b=>`<li>${b}</li>`).join('')}</ul></div>
-      <div class="xp-act">${p.vids.length>1?`<div class="xp-seg" role="group" aria-label="Preview size"><button type="button" data-v="both" aria-pressed="${v==='both'}">Both</button><button type="button" data-v="desk" aria-pressed="${v==='desk'}">Laptop</button><button type="button" data-v="phone" aria-pressed="${v==='phone'}">Phone</button></div>`:''}
-      ${p.go?(p.go.soon?`<span class="xp-go soon">${p.go.text}</span>`:`<a class="xp-go" href="${p.go.href}" target="_blank" rel="noopener">${p.go.text}</a>`):''}
-      <button type="button" class="xp-nav" data-d="-1" aria-label="Previous project">←</button><button type="button" class="xp-nav" data-d="1" aria-label="Next project">→</button></div>`;
-    info.querySelectorAll('.xp-seg button').forEach(b=>b.addEventListener('click',()=>{v=b.dataset.v;stage.dataset.v=v;info.querySelectorAll('.xp-seg button').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
-    info.querySelectorAll('.xp-nav').forEach(b=>b.addEventListener('click',()=>step(+b.dataset.d)));
-    tabs[i].scrollIntoView({block:'nearest',inline:'nearest'});playStage();}
+    const rail=$('.xp-rail'),t=tabs[i];if(rail.scrollWidth>rail.clientWidth)rail.scrollTo({left:t.offsetLeft-rail.offsetLeft-16,behavior:still?'auto':'smooth'});
+    clearTimeout(swapT);
+    if(first||still){fill(P[i]);return}
+    view.classList.add('out');info.classList.add('out');
+    swapT=setTimeout(()=>{fill(P[i]);requestAnimationFrame(()=>{view.classList.remove('out');info.classList.remove('out')})},220);}
   const step=d=>{const l=vis(),k=l.indexOf(cur);pick(l[(k+d+l.length)%l.length])};
   tabs.forEach(t=>{t.addEventListener('click',()=>pick(+t.dataset.i));
     t.addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();const l=vis(),k=l.indexOf(+t.dataset.i);pick(l[(k+d+l.length)%l.length],true)})});
+  segB.forEach(b=>b.addEventListener('click',()=>{v=b.dataset.v;stage.dataset.v=v;segB.forEach(x=>x.setAttribute('aria-pressed',x===b));playStage()}));
+  xp.querySelectorAll('.xp-nav').forEach(b=>b.addEventListener('click',()=>step(+b.dataset.d)));
+  thumbs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=P[cur].imgs[+b.dataset.j];gmain.style.opacity=0;
+    setTimeout(()=>{gmain.src=m.src;gmain.alt=m.alt;gmain.style.opacity=1},150);thumbs.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  // swipe the stage on touch screens to move between projects
+  let sx=null;view.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+  view.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)step(dx<0?1:-1)},{passive:true});
   // the category pills narrow the list; if the open project is filtered out, open the first one left
   cats.forEach(b=>b.addEventListener('click',()=>{const f=b.dataset.f;tabs.forEach(t=>t.hidden=!(f==='all'||P[+t.dataset.i].el.dataset.cat.split(' ').includes(f)));
-    const l=vis();pick(l.includes(cur)?cur:l[0])}));
-  let stageOn=false;
-  if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{stageOn=e.isIntersecting;playStage()}),{threshold:.3}).observe(stage);
+    const l=vis();if(l.includes(cur)){$('.xp-n').textContent=`${String(l.indexOf(cur)+1).padStart(2,'0')} / ${String(l.length).padStart(2,'0')}`}else pick(l[0])}));
+  if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{stageOn=e.isIntersecting;playStage()}),{threshold:.25}).observe(stage);
+  // warm the next posters so switching never shows an empty frame
+  addEventListener('load',()=>P.forEach(p=>p.vids.forEach(m=>{const im=new Image();im.src=m.poster})),{once:true});
   xp.hidden=false;pick(0);
   window.lumeraPick=name=>{const p=P.find(x=>x.name===name);if(!p)return;cats[0]?.click();pick(p.i);document.getElementById('work').scrollIntoView({behavior:still?'auto':'smooth'})};
 }
 
-// "be the answer": a search types itself and one of our projects comes up. An illustration of what marketing does, not real rankings.
+// "be the answer": the search types itself and one of our client projects comes up, then moves on to the next, on its own,
+// for as long as the section is on screen. Clicking a search types that one out the same way, then the cycle carries on.
+// An illustration of what marketing does, not real rankings.
 const ans=document.getElementById('answer');
 if(ans){const Q=JSON.parse(ans.dataset.q),ty=ans.querySelector('.ba-typed'),res=ans.querySelector('.ba-res'),qs=[...ans.querySelectorAll('.ba-q')];
-  let qi=0,tt=[],run=false;
+  let qi=0,tt=[],onScreen=false;
   const clear=()=>{tt.forEach(clearTimeout);tt=[]};
-  function show(i,instant){clear();qi=i;const q=Q[i];qs.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));res.classList.remove('in');
-    const fill=()=>{res.querySelector('b').textContent=q.name;res.querySelector('.ba-line').textContent=q.line;const im=res.querySelector('img');im.src=q.img;im.alt=q.name+' website';
-      res.querySelector('.ba-see').onclick=()=>window.lumeraPick&&window.lumeraPick(q.name);res.classList.add('in');
-      if(run)tt.push(setTimeout(()=>show((qi+1)%Q.length),4600))};
-    if(instant||still){ty.textContent=q.q;fill();return}
-    ty.textContent='';[...q.q].forEach((c,k)=>tt.push(setTimeout(()=>{ty.textContent=q.q.slice(0,k+1)},60*k)));tt.push(setTimeout(fill,60*q.q.length+400))}
-  qs.forEach((b,j)=>b.addEventListener('click',()=>{run=false;show(j,true)}));
-  show(0,true);
-  if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!run&&!ans.dataset.touched){run=true;ans.dataset.touched=1;show(0)}else if(!e.isIntersecting){run=false;clear()}}),{threshold:.4}).observe(ans);
-  qs.forEach(b=>b.addEventListener('click',()=>ans.dataset.touched=1));
+  const later=(f,ms)=>tt.push(setTimeout(f,ms));
+  const fill=q=>{res.querySelector('b').textContent=q.name;res.querySelector('.ba-line').textContent=q.line;const im=res.querySelector('img');im.src=q.img;im.alt=q.name+' website';
+    res.querySelector('.ba-see').onclick=()=>window.lumeraPick&&window.lumeraPick(q.name);res.classList.add('in')};
+  function run(i,hold){clear();qi=i;const q=Q[i];qs.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+    if(still){ty.textContent=q.q;fill(q);return}
+    res.classList.remove('in');
+    // erase what is there, type the new search, show the result, wait, go on to the next
+    const old=ty.textContent;let t=0;
+    for(let k=old.length;k>=0;k--)later(()=>{ty.textContent=old.slice(0,k)},t+=22);
+    t+=180;[...q.q].forEach((c,k)=>later(()=>{ty.textContent=q.q.slice(0,k+1)},t+=65));
+    later(()=>fill(q),t+=350);
+    later(()=>{if(onScreen)run((qi+1)%Q.length)},t+(hold||4200));}
+  qs.forEach((b,j)=>b.addEventListener('click',()=>run(j,6500)));
+  run(0);
+  if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{const was=onScreen;onScreen=e.isIntersecting;
+    if(onScreen&&!was)run(qi);else if(!onScreen)clear()}),{threshold:.3}).observe(ans);
 }
