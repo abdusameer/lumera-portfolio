@@ -190,9 +190,9 @@ if(ans){const Q=JSON.parse(ans.dataset.q),ty=ans.querySelector('.ba-typed'),res=
   run(0);
   if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{const was=onScreen;onScreen=e.isIntersecting;
     if(onScreen&&!was)run(qi);else if(!onScreen)clear()}),{threshold:.3}).observe(ans);
-  // "Inquire now": the contact form, with the message started
-  document.getElementById('ba-inq')?.addEventListener('click',e=>{e.preventDefault();const f=document.getElementById('contact');if(!f)return;
-    const ta=f.querySelector('textarea');if(ta)ta.value='I want more customers to find my business when they search on Google and AI search. Can you help?';
+  // "Push your business": the contact form, with the message started
+  ans.addEventListener('click',e=>{if(!e.target.closest('.ba-inq'))return;e.preventDefault();const f=document.getElementById('contact');if(!f)return;
+    const ta=f.querySelector('textarea');if(ta)ta.value='I want to push my business: more customers finding me on Google, Instagram and AI search. Can you help?';
     f.scrollIntoView({behavior:still?'auto':'smooth',block:'start'});
     setTimeout(()=>{f.classList.remove('lit');void f.offsetWidth;f.classList.add('lit');f.querySelector('input')?.focus({preventScroll:true})},still?0:700);
     history.replaceState(null,'','#contact')});

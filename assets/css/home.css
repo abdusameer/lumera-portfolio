@@ -619,7 +619,9 @@ h2,.pcard h3,.foot-top h2{font-weight:600;letter-spacing:-.035em}
 .ba-fav{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--cobalt-soft);color:var(--cobalt);font:700 12px var(--sans)}
 .ba-card b{font:700 23px/1.15 var(--display);letter-spacing:-.02em;color:var(--cobalt)}.ba-line{color:var(--muted);font-size:14.5px}
 .ba-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ba-btns span{font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--cobalt)}
-.ba-see{justify-self:start;margin-top:10px;padding:0;border:0;background:none;font:600 15px var(--sans);color:var(--ink);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.ba-acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:12px}
+.ba-acts .ba-inq{min-height:46px;padding:0 20px;font-size:15px}
+.ba-see{justify-self:start;padding:0;border:0;background:none;font:600 15px var(--sans);color:var(--ink);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 /* the other results: grey and nameless, they load in behind ours */
 .ba-ghost{display:grid;gap:8px;padding:16px 22px;border-radius:16px;border:1px solid var(--line);background:var(--bg);opacity:0;transform:translateY(10px);transition:opacity .4s,transform .5s var(--ease)}
 .ba-ghost i{display:block;height:10px;border-radius:6px;background:linear-gradient(90deg,var(--sunk) 0%,#f7f4ef 50%,var(--sunk) 100%);background-size:200% 100%;animation:bashim 1.4s linear infinite}
@@ -632,7 +634,7 @@ h2,.pcard h3,.foot-top h2{font-weight:600;letter-spacing:-.035em}
 .ba-res.in .ba-prev img{opacity:1;transform:none}
 .ba-cta{display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:28px}
 .ba-note{max-width:52ch;color:var(--muted)}.ba-cta .ba-note{margin:0}
-@media(max-width:699px){.ba-res{grid-template-columns:1fr}.ba-prev{order:-1;aspect-ratio:16/9}.ba-bar{height:54px}.ba-ghost:nth-of-type(3){display:none}}
+@media(max-width:699px){.ba-res{grid-template-columns:1fr}.ba-cta .ba-inq{display:none}.ba-cta{margin-top:18px}.ba-acts{justify-content:space-between}.ba-prev{order:-1;aspect-ratio:16/9}.ba-bar{height:54px}.ba-ghost:nth-of-type(3){display:none}}
 @media (prefers-reduced-motion:reduce){.ba-card,.ba-ghost,.ba-prev img{transition:none}.ba-caret,.ba-spin,.ba-ghost i,.ba-res.in .ba-card::after{animation:none}}
 #work,#found{scroll-margin-top:64px}
 @media(max-width:999px){.xp-view{height:min(74vw,330px);transition:height .4s var(--ease),opacity .22s,transform .22s}.xp-stage[data-v="phone"] .xp-view,.xp-stage[data-v="gal"] .xp-view{height:min(118vw,440px)}}
