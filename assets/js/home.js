@@ -52,7 +52,7 @@ if(xp&&tiles.length){
       go:go?{href:go.getAttribute('href')||'',text:go.textContent,soon:go.classList.contains('soon')}:null}});
   const esc=x=>x.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   xp.innerHTML=`<div class="xp-rail" role="tablist" aria-label="Projects">${P.map(p=>`<button type="button" class="xp-tab" role="tab" id="xpt${p.i}" aria-controls="xps" aria-selected="false" tabindex="-1" data-i="${p.i}"><img src="${p.vids[0]?.poster||p.imgs[0]?.src}" alt="" loading="lazy"><span><b>${esc(p.name)}</b><small>${esc(p.tag)} · ${esc(p.meta)}</small></span></button>`).join('')}</div>
-  <div class="xp-stage" id="xps" role="tabpanel" data-v="both"><span class="xp-hint" aria-hidden="true">Live preview</span>
+  <div class="xp-stage" id="xps" role="tabpanel" data-v="both"><span class="xp-hint" aria-hidden="true">Live preview</span><button type="button" class="xp-auto" aria-pressed="true"><span class="xp-ai" aria-hidden="true"></span><span class="xp-at">Auto tour</span></button><span class="xp-prog" aria-hidden="true"><i></i></span>
     <div class="xp-view">
       <div class="xp-devs"><div class="xp-desk"><div class="fbar"><i></i><i></i><i></i><span></span></div><video muted loop playsinline preload="none"></video></div><div class="xp-phone"><video muted loop playsinline preload="none"></video></div></div>
       <div class="xp-gal"><img class="main" alt=""><div class="xp-thumbs"></div></div>
@@ -98,7 +98,18 @@ if(xp&&tiles.length){
   // the category pills narrow the list; if the open project is filtered out, open the first one left
   cats.forEach(b=>b.addEventListener('click',()=>{const f=b.dataset.f;tabs.forEach(t=>t.hidden=!(f==='all'||P[+t.dataset.i].el.dataset.cat.split(' ').includes(f)));
     const l=vis();if(l.includes(cur)){$('.xp-n').textContent=`${String(l.indexOf(cur)+1).padStart(2,'0')} / ${String(l.length).padStart(2,'0')}`}else pick(l[0])}));
-  if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{stageOn=e.isIntersecting;playStage()}),{threshold:.25}).observe(stage);
+  // auto tour: moves to the next project every few seconds while the stage is on screen, until the visitor takes over
+  // (any click, tap or key inside the explorer, or a category). The button pauses and restarts it.
+  const autoB=$('.xp-auto'),prog=$('.xp-prog i'),DWELL=7000;let auto=!still,autoT;
+  const arm=()=>{clearTimeout(autoT);prog.style.animation='none';stage.classList.toggle('touring',auto);
+    if(!auto||!stageOn)return;void prog.offsetWidth;prog.style.animation=`xpprog ${DWELL}ms linear forwards`;autoT=setTimeout(()=>{step(1);arm()},DWELL)};
+  const setAuto=on=>{auto=on;autoB.setAttribute('aria-pressed',on);$('.xp-at').textContent=on?'Auto tour':'Play tour';arm()};
+  autoB.addEventListener('click',()=>setAuto(!auto));
+  xp.addEventListener('pointerdown',e=>{if(auto&&!e.target.closest('.xp-auto'))setAuto(false)},true);
+  xp.addEventListener('keydown',e=>{if(auto&&!e.target.closest('.xp-auto')&&e.key!=='Tab')setAuto(false)},true);
+  cats.forEach(b=>b.addEventListener('click',()=>{if(auto)setAuto(false)}));
+  if(still)setAuto(false);
+  if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{stageOn=e.isIntersecting;playStage();arm()}),{threshold:.25}).observe(stage);
   // warm the next posters so switching never shows an empty frame
   addEventListener('load',()=>P.forEach(p=>p.vids.forEach(m=>{const im=new Image();im.src=m.poster})),{once:true});
   xp.hidden=false;pick(0);
@@ -128,4 +139,18 @@ if(ans){const Q=JSON.parse(ans.dataset.q),ty=ans.querySelector('.ba-typed'),res=
   run(0);
   if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{const was=onScreen;onScreen=e.isIntersecting;
     if(onScreen&&!was)run(qi);else if(!onScreen)clear()}),{threshold:.3}).observe(ans);
+}
+
+// "push your business": the button opens five routes; each one takes you to the right place to ask, with the message started for you
+const pbBtn=document.getElementById('pb-btn');
+if(pbBtn){const pb=pbBtn.closest('.pb'),opts=document.getElementById('pb-opts');
+  pbBtn.addEventListener('click',()=>{pbBtn.classList.add('down');setTimeout(()=>pbBtn.classList.remove('down'),160);
+    const open=pbBtn.getAttribute('aria-expanded')!=='true';pbBtn.setAttribute('aria-expanded',open);opts.hidden=!open;pb.classList.toggle('open',open);
+    if(open)setTimeout(()=>opts.querySelector('a').focus({preventScroll:true}),still?0:250)});
+  opts.querySelectorAll('a[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();
+    const to=a.dataset.go==='audit'?document.getElementById('audit-form'):document.getElementById('contact');
+    if(a.dataset.go==='contact'){const ta=to.querySelector('textarea');if(ta&&a.dataset.m!==undefined)ta.value=a.dataset.m}
+    (a.dataset.go==='audit'?document.getElementById('audit'):to).scrollIntoView({behavior:still?'auto':'smooth',block:'start'});
+    setTimeout(()=>{to.classList.remove('lit');void to.offsetWidth;to.classList.add('lit');to.querySelector('input')?.focus({preventScroll:true})},still?0:700);
+    history.replaceState(null,'','#'+(a.dataset.go==='audit'?'audit':'contact'))}));
 }
