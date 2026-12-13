@@ -116,41 +116,85 @@ if(xp&&tiles.length){
   window.lumeraPick=name=>{const p=P.find(x=>x.name===name);if(!p)return;cats[0]?.click();pick(p.i);document.getElementById('work').scrollIntoView({behavior:still?'auto':'smooth'})};
 }
 
-// "be the answer": the search types itself and one of our client projects comes up, then moves on to the next, on its own,
-// for as long as the section is on screen. Clicking a search types that one out the same way, then the cycle carries on.
-// An illustration of what marketing does, not real rankings.
+// "the stack": every project is a big card in its own color, built from the work cards above (the no-JS fallback). Scrolling
+// brings the next card up over the last; the covered ones sink back a little. Recordings play only on the card in front.
+const deck=document.getElementById('deck');
+if(deck&&tiles.length){
+  const esc=x=>x.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const honest={Client:'A real client of ours.',Concept:'A concept we designed to show what’s possible.',Demo:'A working demo you can try.'};
+  const P=tiles.map(t=>{const q=s=>t.querySelector(s),vs=[...t.querySelectorAll('.devs video')],go=q('.pgo');
+    return{biz:t.dataset.biz,m:t.dataset.m,name:q('h3').textContent,meta:q('.pmeta').firstChild.textContent.trim(),tag:q('.ptag')?.textContent||'',
+      line:q('.pline').textContent,built:[...t.querySelectorAll('.pbuilt span')].map(x=>x.textContent),bg:t.style.getPropertyValue('--bgc'),fg:t.style.getPropertyValue('--fg'),
+      bar:q('.fbar span')?.textContent||'',vids:vs.map(v=>({src:v.querySelector('source').getAttribute('src'),poster:v.getAttribute('poster')})),
+      imgs:[...t.querySelectorAll('.trio img')].map(m=>({src:m.getAttribute('src'),alt:m.getAttribute('alt')})),
+      href:go&&go.tagName==='A'?go.getAttribute('href'):'',go:go?go.textContent.replace('↗','').trim():''}});
+  const vt=m=>`<video muted loop playsinline preload="none" poster="${m.poster}" src="${m.src}" aria-hidden="true"></video>`;
+  deck.innerHTML=P.map((p,i)=>`<li class="dk" style="--i:${i}"><article class="dk-card" style="--bg-c:${p.bg};--fg-c:${p.fg}" aria-labelledby="dk${i}">
+    <header class="dk-tab"><span class="n">${String(i+1).padStart(2,'0')}</span><span class="t">${esc(p.name)}</span><span class="g">${esc(p.tag)}${p.biz?' · '+esc(p.biz):''}</span></header>
+    <div class="dk-body"><div class="dk-info"><p class="dk-meta">${esc(p.meta)}</p><h3 id="dk${i}">${esc(p.name)}</h3><p class="dk-line">${esc(p.line)}</p>
+      <ul class="dk-built">${p.built.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>
+      <div class="dk-acts"><a class="dk-want" href="#contact" data-m="${esc(p.m||'')}">I want one like this <span aria-hidden="true">→</span></a>${p.href?`<a class="dk-see" href="${p.href}" target="_blank" rel="noopener">${esc(p.go)} <span aria-hidden="true">↗</span></a>`:''}</div>
+      <p class="dk-honest">${honest[p.tag]||''}</p></div>
+    <div class="dk-media">${p.vids.length?`<div class="dk-desk"><div class="fbar"><i></i><i></i><i></i><span>${esc(p.bar)}</span></div>${vt(p.vids[0])}</div>${p.vids[1]?`<div class="dk-phone">${vt(p.vids[1])}</div>`:''}`
+      :`<div class="dk-trio">${p.imgs.map(m=>`<img src="${m.src}" alt="${esc(m.alt)}" loading="lazy">`).join('')}</div>`}</div></div>
+  </article></li>`).join('')+`<li class="dk-end"><span>Have a project like these?</span><a class="btn gold dk-inq" href="#contact" data-m="">Inquire now <span aria-hidden="true">→</span></a></li>`;
+  const cards=[...deck.querySelectorAll('.dk')];
+  document.getElementById('stack').hidden=true;deck.hidden=false;
+  // how far each card is covered by the next one (0 to 1): it sinks back that much. The front card plays its recordings.
+  let raf=0,front=-1,near=false;
+  const tick=()=>{raf=0;const H=innerHeight;let f=0;
+    cards.forEach((c,i)=>{const r=c.getBoundingClientRect();if(r.top<H*.55)f=i;
+      const n=cards[i+1];let t=0;if(n&&!still&&!c.classList.contains('flat')&&!n.classList.contains('flat')){const nr=n.getBoundingClientRect(),h=r.height||1;t=Math.min(1,Math.max(0,(r.top+h-nr.top)/h))}
+      c.firstElementChild.style.setProperty('--t',t.toFixed(3))});
+    if(f!==front||!near){front=f;cards.forEach((c,i)=>c.querySelectorAll('video').forEach(v=>{if(i===front&&near&&!still){v.preload='auto';v.play().catch(()=>{})}else v.pause()}))}};
+  const ask=()=>{if(!raf)raf=requestAnimationFrame(tick)};
+  // a card taller than the screen would hide its own buttons under the next one: those cards scroll normally instead
+  const fitCheck=()=>{cards.forEach(c=>{c.classList.remove('flat');const top=parseFloat(getComputedStyle(c).top)||0;
+    if(c.firstElementChild.offsetHeight>innerHeight-top-12)c.classList.add('flat')});ask()};
+  addEventListener('scroll',ask,{passive:true});addEventListener('resize',fitCheck);fitCheck();
+  if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{near=e.isIntersecting;front=-2;ask()}),{threshold:0}).observe(deck);
+  // "I want one like this" and "Inquire now": the contact form with the message started
+  deck.addEventListener('click',e=>{const a=e.target.closest('.dk-want,.dk-inq');if(!a)return;e.preventDefault();const f=document.getElementById('contact');if(!f)return;
+    const ta=f.querySelector('textarea');if(ta&&a.dataset.m)ta.value=a.dataset.m;
+    f.scrollIntoView({behavior:still?'auto':'smooth',block:'start'});
+    setTimeout(()=>{f.classList.remove('lit');void f.offsetWidth;f.classList.add('lit');f.querySelector('input')?.focus({preventScroll:true})},still?0:700);
+    history.replaceState(null,'','#contact')});
+  window.lumeraPick=name=>{const i=P.findIndex(p=>p.name===name);if(i<0)return;const c=cards[i];
+    scrollTo({top:deck.getBoundingClientRect().top+scrollY+(c.offsetTop-deck.offsetTop)-90,behavior:still?'auto':'smooth'})};
+}
+
+// "be the answer": the search types itself, the results load, and one of our client projects pops up at the top. Then it moves
+// on to the next search, on its own, for as long as the section is on screen. Clicking a search types that one out the same way.
+// An illustration of what marketing does, not real rankings: the card says "Example result".
 const ans=document.getElementById('answer');
-if(ans){const Q=JSON.parse(ans.dataset.q),ty=ans.querySelector('.ba-typed'),res=ans.querySelector('.ba-res'),qs=[...ans.querySelectorAll('.ba-q')];
+if(ans){const Q=JSON.parse(ans.dataset.q),ty=ans.querySelector('.ba-typed'),res=ans.querySelector('.ba-res'),qs=[...ans.querySelectorAll('.ba-q')],st=ans.querySelector('.ba-st');
   let qi=0,tt=[],onScreen=false;
   const clear=()=>{tt.forEach(clearTimeout);tt=[]};
   const later=(f,ms)=>tt.push(setTimeout(f,ms));
-  const fill=q=>{res.querySelector('b').textContent=q.name;res.querySelector('.ba-line').textContent=q.line;const im=res.querySelector('img');im.src=q.img;im.alt=q.name+' website';
-    res.querySelector('.ba-see').onclick=()=>window.lumeraPick&&window.lumeraPick(q.name);res.classList.add('in')};
+  const fill=q=>{res.querySelector('b').textContent=q.name;res.querySelector('.ba-line').textContent=q.line;
+    res.querySelector('.ba-fav').textContent=q.name.charAt(0);const d=res.querySelector('.ba-site');d.hidden=!q.site;res.querySelector('.ba-dom').textContent=q.site||'';
+    const im=res.querySelector('.ba-prev img');im.src=q.img;im.alt=q.name+' website';
+    res.querySelector('.ba-see').onclick=()=>window.lumeraPick&&window.lumeraPick(q.name)};
+  const show=q=>{fill(q);res.classList.remove('search');res.classList.add('in')};
   function run(i,hold){clear();qi=i;const q=Q[i];qs.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
-    if(still){ty.textContent=q.q;fill(q);return}
-    res.classList.remove('in');
-    // erase what is there, type the new search, show the result, wait, go on to the next
+    if(still){ty.textContent=q.q;show(q);return}
+    res.classList.remove('in','search');
+    // erase what is there, type the new search, "search", pop the result, wait, go on to the next
     const old=ty.textContent;let t=0;
     for(let k=old.length;k>=0;k--)later(()=>{ty.textContent=old.slice(0,k)},t+=22);
     t+=180;[...q.q].forEach((c,k)=>later(()=>{ty.textContent=q.q.slice(0,k+1)},t+=65));
-    later(()=>fill(q),t+=350);
-    later(()=>{if(onScreen)run((qi+1)%Q.length)},t+(hold||4200));}
-  qs.forEach((b,j)=>b.addEventListener('click',()=>run(j,6500)));
+    later(()=>{st.textContent=`Searching “${q.q}”…`;res.classList.add('search')},t+=250);
+    later(()=>show(q),t+=900);
+    later(()=>{if(onScreen)run((qi+1)%Q.length)},t+(hold||4600));}
+  qs.forEach((b,j)=>b.addEventListener('click',()=>run(j,7000)));
   run(0);
   if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{const was=onScreen;onScreen=e.isIntersecting;
     if(onScreen&&!was)run(qi);else if(!onScreen)clear()}),{threshold:.3}).observe(ans);
+  // "Inquire now": the contact form, with the message started
+  document.getElementById('ba-inq')?.addEventListener('click',e=>{e.preventDefault();const f=document.getElementById('contact');if(!f)return;
+    const ta=f.querySelector('textarea');if(ta)ta.value='I want more customers to find my business when they search on Google and AI search. Can you help?';
+    f.scrollIntoView({behavior:still?'auto':'smooth',block:'start'});
+    setTimeout(()=>{f.classList.remove('lit');void f.offsetWidth;f.classList.add('lit');f.querySelector('input')?.focus({preventScroll:true})},still?0:700);
+    history.replaceState(null,'','#contact')});
 }
 
-// "push your business": the button opens five routes; each one takes you to the right place to ask, with the message started for you
-const pbBtn=document.getElementById('pb-btn');
-if(pbBtn){const pb=pbBtn.closest('.pb'),opts=document.getElementById('pb-opts');
-  pbBtn.addEventListener('click',()=>{pbBtn.classList.add('down');setTimeout(()=>pbBtn.classList.remove('down'),160);
-    const open=pbBtn.getAttribute('aria-expanded')!=='true';pbBtn.setAttribute('aria-expanded',open);opts.hidden=!open;pb.classList.toggle('open',open);
-    if(open)setTimeout(()=>opts.querySelector('a').focus({preventScroll:true}),still?0:250)});
-  opts.querySelectorAll('a[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();
-    const to=a.dataset.go==='audit'?document.getElementById('audit-form'):document.getElementById('contact');
-    if(a.dataset.go==='contact'){const ta=to.querySelector('textarea');if(ta&&a.dataset.m!==undefined)ta.value=a.dataset.m}
-    (a.dataset.go==='audit'?document.getElementById('audit'):to).scrollIntoView({behavior:still?'auto':'smooth',block:'start'});
-    setTimeout(()=>{to.classList.remove('lit');void to.offsetWidth;to.classList.add('lit');to.querySelector('input')?.focus({preventScroll:true})},still?0:700);
-    history.replaceState(null,'','#'+(a.dataset.go==='audit'?'audit':'contact'))}));
-}
