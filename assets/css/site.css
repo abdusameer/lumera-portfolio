@@ -575,3 +575,5 @@ html.lenis, html.lenis body { height: auto; }
 /* type (2026-12-10): Space Grotesk for headings, Inter for everything else */
 h1, h2, h3, .display, .h2, .h3, .h4, .brand { font-family: var(--display); }
 .display, .h2 { font-weight: 600; }
+.people { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }          /* three founders side by side when there is room */
+@media (max-width: 559px) { .people { grid-template-columns: 1fr; } .person { min-height: 0; } }

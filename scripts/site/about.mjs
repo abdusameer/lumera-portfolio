@@ -3,13 +3,13 @@ import { page, PROCESS, auditBlock, faqList, contactCard, ctaBand, crumbs, ARROW
 const about = page({
   path: 'about/', active: 'about',
   title: 'About · Lumera Creative',
-  description: 'Lumera Creative was founded by Afrid and Sam, computer science graduates in Los Angeles. We design websites and build the systems behind them for businesses across the U.S.',
+  description: 'Lumera Creative was founded by Afrid, Sam and Tasin in Los Angeles. We design websites, menus and brands, and build the systems behind them, for businesses across the U.S.',
 }, `
 <section class="page-hero">
   <div class="wrap">
     ${crumbs([['/', 'Home'], [null, 'About']])}
-    <h1 class="display">Two founders, one approach: start with the problem.</h1>
-    <p class="lead">Founded by Afrid and Sam, Lumera Creative brings together computer science, thoughtful design and practical business automation. We build websites and connected systems that help businesses handle inquiries, simplify everyday tasks and follow up with customers.</p>
+    <h1 class="display">Three founders, one approach: start with the problem.</h1>
+    <p class="lead">Founded by Afrid, Sam and Tasin, Lumera Creative brings together computer science, thoughtful design and practical business automation. We build websites and connected systems that help businesses handle inquiries, simplify everyday tasks and follow up with customers.</p>
   </div>
 </section>
 
@@ -18,12 +18,13 @@ const about = page({
     <div class="people" data-reveal>
       <div class="person"><h2>Afrid</h2><p>Co-founder · Computer science graduate</p></div>
       <div class="person"><h2>Sam</h2><p>Co-founder · Computer science graduate</p></div>
+      <div class="person"><h2>Tasin</h2><p>Co-founder · Design and brand</p></div>
     </div>
     <dl class="facts" data-reveal>
       <div><dt>Based in</dt><dd>Los Angeles</dd></div>
       <div><dt>Available to</dt><dd>Businesses across the U.S.</dd></div>
-      <div><dt>What we build</dt><dd>Websites, voice receptionists, missed-call text-back, custom CRMs and follow-up</dd></div>
-      <div><dt>You talk to</dt><dd>The two people who build it</dd></div>
+      <div><dt>What we build</dt><dd>Websites, menus, logos and branding, voice receptionists, missed-call text-back, custom CRMs and follow-up</dd></div>
+      <div><dt>You talk to</dt><dd>The people who build it</dd></div>
     </dl>
   </div>
 </section>
@@ -57,7 +58,7 @@ const about = page({
   <div class="wrap split">
     <div data-reveal><h2 class="h2" id="honest-title">Our work so far</h2></div>
     <div class="prose" data-reveal>
-      <p>We’re a new studio. The projects on this site are concept studies for real Los Angeles businesses and demonstrations of our automation, made on our own initiative to show how we think and build. Each one is labeled for what it is.</p>
+      <p>Some of the projects on this site are for our clients, like Florals by Italia, Maa’s Mishti &amp; Bakes and Feisty Fish Poke. Others are concept studies for real Los Angeles businesses and demonstrations of our automation, made on our own initiative to show how we think and build. Each one is labeled for what it is.</p>
       <p class="mt-m"><a class="arrow-link" href="/work/">See the work ${ARROW}</a></p>
     </div>
   </div>

@@ -1,7 +1,7 @@
 // Shared page parts for the Lumera site. scripts/build.mjs writes plain HTML from these; the site itself has no build step at deploy.
 export const SITE = 'https://lumeracreative.agency/';
 export const EMAIL = 'contact@lumeracreative.agency';
-export const V = '20261210a';                       // asset version, bumped when CSS or JS change
+export const V = '20261212a';                       // asset version, bumped when CSS or JS change
 
 export const CSP = "default-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'none'";
 
@@ -122,7 +122,7 @@ export function footer() {
     </div>
     <div class="foot-legal">
       <p>&copy; 2026 Lumera Creative LLC. All rights reserved.</p>
-      <p>The projects shown are independent concept studies and sample-data demonstrations by Lumera Creative LLC, not client work. Third-party names and marks belong to their owners and are used only to identify the subject of a study.</p>
+      <p>Apart from projects labeled “Client,” the projects shown are independent concept studies and sample-data demonstrations by Lumera Creative LLC, not client work. Third-party names and marks belong to their owners and are used only to identify the subject of a study.</p>
     </div>
   </div>
 </footer>

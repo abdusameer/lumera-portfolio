@@ -64,7 +64,7 @@ export default page({
     description: 'Websites, AI voice receptionists, missed-call text-back, custom CRMs and follow-up automation for businesses across the U.S.',
     address: { '@type': 'PostalAddress', addressLocality: 'Los Angeles', addressRegion: 'CA', addressCountry: 'US' },
     areaServed: { '@type': 'Country', name: 'United States' },
-    founder: [{ '@type': 'Person', name: 'Afrid' }, { '@type': 'Person', name: 'Sam' }],
+    founder: [{ '@type': 'Person', name: 'Afrid' }, { '@type': 'Person', name: 'Sam' }, { '@type': 'Person', name: 'Tasin' }],
   }, null, 2),
 }, `
 <svg class="sprite" aria-hidden="true" focusable="false"><defs>
@@ -222,18 +222,19 @@ export default page({
   <div class="wrap founders">
     <div data-reveal>
       <h2 class="h2" id="about-title">Who you’ll work with</h2>
-      <p class="lead mt-s">Founded by Afrid and Sam, Lumera Creative brings together computer science, thoughtful design and practical business automation. We build websites and connected systems that help businesses handle inquiries, simplify everyday tasks and follow up with customers.</p>
+      <p class="lead mt-s">Founded by Afrid, Sam and Tasin, Lumera Creative brings together computer science, thoughtful design and practical business automation. We build websites and connected systems that help businesses handle inquiries, simplify everyday tasks and follow up with customers.</p>
       <p class="mt-m"><a class="arrow-link" href="/about/">More about how we work ${ARROW}</a></p>
     </div>
     <div data-reveal>
       <div class="people">
         <div class="person"><h3>Afrid</h3><p>Co-founder · Computer science graduate</p></div>
         <div class="person"><h3>Sam</h3><p>Co-founder · Computer science graduate</p></div>
+        <div class="person"><h3>Tasin</h3><p>Co-founder · Design and brand</p></div>
       </div>
       <dl class="facts">
         <div><dt>Based in</dt><dd>Los Angeles</dd></div>
         <div><dt>Available to</dt><dd>Businesses across the U.S.</dd></div>
-        <div><dt>You talk to</dt><dd>The two people who build it</dd></div>
+        <div><dt>You talk to</dt><dd>The people who build it</dd></div>
       </dl>
     </div>
   </div>

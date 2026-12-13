@@ -402,8 +402,7 @@ html:not(.js) .af-nojs { display: block; }
 .need--grow{background:#EFE1EC}
 
 /* 5 packages: 3 columns, Everything spans two */
-@media(min-width:1180px){.packs{grid-template-columns:repeat(3,1fr)} .pack--all{grid-column:span 2}}
-@media(min-width:700px) and (max-width:1179px){.pack--all{grid-column:1/-1}}
+@media(min-width:1180px){.packs{grid-template-columns:repeat(3,1fr)}}                 /* six packages: two rows of three */
 
 /* hero list of four: keep it compact */
 @media(min-width:900px){.steps3 li{padding:clamp(6px,.9vh,11px) 14px} .steps3 span{font-size:14.5px}}

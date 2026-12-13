@@ -7,7 +7,7 @@ const facts = rows => `<dl class="case-facts">${rows.map(([k, v]) => `<div><dt>$
 const index = page({
   path: 'work/', active: 'work',
   title: 'Work · Lumera Creative',
-  description: 'Concept studies and demonstrations by Lumera Creative: the Voice Receptionist demo, rōk coffee and tea, BB’s Bakery, and more websites designed and built on our own initiative.',
+  description: 'Work by Lumera Creative: websites and menus for Florals by Italia, Maa’s Mishti &amp; Bakes and Feisty Fish Poke, plus concept studies and the Voice Receptionist demo.',
 }, `
 <section class="page-hero">
   <div class="wrap">
