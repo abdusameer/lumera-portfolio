@@ -1,6 +1,6 @@
 # Lumera Creative
 
-The portfolio website of Lumera Creative LLC, a creative technology and automation agency. It presents independent concept studies and a capability demonstration. The projects are not paid client work, and none of them is an official website of the business it concerns.
+The portfolio website of Lumera Creative LLC, a creative technology and automation agency. It presents client work (Florals by Italia, Maa’s Mishti & Bakes, Feisty Fish Poke), independent concept studies and a capability demonstration. None of the concept studies is an official website of the business it concerns.
 
 Live: https://lumeracreative.agency/
 
