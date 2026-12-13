@@ -35,32 +35,27 @@ else{
     scene.addEventListener('pointerleave',()=>L.forEach(([el])=>el.style.translate=''));}
 }
 
-// stacking cards: a card shrinks and dims a little as the next one slides over it
-const pcs=[...document.querySelectorAll('.pcard')];
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  let tk=false;const upd=()=>{tk=false;pcs.forEach((c,i)=>{const n=pcs[i+1];if(!n){return}
-    const r=n.getBoundingClientRect(),top=parseFloat(getComputedStyle(n).top),h=c.offsetHeight;
-    const k=Math.min(1,Math.max(0,1-(r.top-top)/h));c.style.transform=`scale(${1-k*.06})`;c.style.filter=`brightness(${1-k*.25})`;})};
-  addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(upd)}},{passive:true});upd();
-}
-
 // email inquiry -> mailto
 document.getElementById('ef').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);
   const body=`Name: ${f.get('n')}\nEmail: ${f.get('e')}\nWebsite: ${f.get('w')}\n\n${f.get('m')}`;
   location.href='mailto:contact@lumeracreative.agency?subject='+encodeURIComponent('Inquiry from '+f.get('n'))+'&body='+encodeURIComponent(body);});
 
-// work cards: a site's recordings play only while its card is the one showing (not off screen, not covered by the next card)
-const vcards=[...document.querySelectorAll('.pcard')];
-if(document.querySelector('.devs video')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  let vt=false;
-  const syncVids=()=>{vt=false;vcards.forEach((c,i)=>{const vs=c.querySelectorAll('video');if(!vs.length)return;
-    const r=c.getBoundingClientRect(),n=vcards[i+1];
-    const inView=r.top<innerHeight*.75&&r.bottom>innerHeight*.25;
-    const covered=n&&n.getBoundingClientRect().top<r.top+r.height*.45;
-    vs.forEach(v=>{if(inView&&!covered){if(v.paused){v.preload='auto';v.play().catch(()=>{})}}else if(!v.paused)v.pause()})})};
-  addEventListener('scroll',()=>{if(!vt){vt=true;requestAnimationFrame(syncVids)}},{passive:true});
-  addEventListener('resize',syncVids);syncVids();
-}
+// work grid: every project at once; the floating category pills narrow it down, and a tile's recordings play only while it is on screen
+const tiles=[...document.querySelectorAll('.wgrid .pcard')], cats=[...document.querySelectorAll('.wcat')], wlive=document.getElementById('wlive');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+cats.forEach(b=>{const f=b.dataset.f,n=f==='all'?tiles.length:tiles.filter(t=>t.dataset.cat.split(' ').includes(f)).length;
+  b.querySelector('.wn').textContent=n;if(!n)b.hidden=true;});
+cats.forEach(b=>b.addEventListener('click',()=>{const f=b.dataset.f;
+  cats.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  let o=0;tiles.forEach(t=>{const show=f==='all'||t.dataset.cat.split(' ').includes(f);t.hidden=!show;t.classList.remove('win');
+    if(show&&!still){void t.offsetWidth;t.style.setProperty('--o',o++);t.classList.add('win');}});
+  const n=tiles.filter(t=>!t.hidden).length;if(wlive)wlive.textContent=`Showing ${n} project${n===1?'':'s'}: ${b.firstChild.textContent.trim()}.`;
+  syncVids();}));
+const onScreen=new Set();
+const syncVids=()=>{if(still)return;tiles.forEach(t=>{const on=onScreen.has(t)&&!t.hidden;t.querySelectorAll('video').forEach(v=>{
+  if(on){if(v.paused){v.preload='auto';v.play().catch(()=>{})}}else if(!v.paused)v.pause();});});};
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?onScreen.add(e.target):onScreen.delete(e.target));syncVids();},{threshold:.35});
+  tiles.forEach(t=>io.observe(t));}
 
 // footer: copy the email address
 document.querySelectorAll('[data-copy]').forEach(btn=>btn.addEventListener('click',async()=>{

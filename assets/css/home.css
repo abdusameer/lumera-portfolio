@@ -428,3 +428,38 @@ h2,.pcard h3,.foot-top h2{font-weight:600;letter-spacing:-.035em}
 .need h3{font-weight:500}
 @media(max-width:899px){.word{font-size:min(23vw,200px)}}                    /* fill the phone width */
 .rot{padding-bottom:.14em}                                                  /* room for g/p descenders in Space Grotesk */
+
+/* work (2026-12-12): every project at once in a grid, with floating category pills to narrow it down (home.js) */
+.wsub{max-width:34ch;color:var(--muted);font-size:17px}
+.wcats{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 30px;padding:6px 0}
+.wcat{--d:0;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:600 15px/1 var(--sans);cursor:pointer;
+  box-shadow:0 10px 24px -16px rgba(18,17,16,.35);animation:wfloat 4.6s ease-in-out infinite alternate;animation-delay:calc(var(--d)*-.7s);transition:background .3s,color .3s,border-color .3s,box-shadow .3s}
+.wcat:nth-child(even){animation-duration:5.4s}
+.wcat .wn{font-size:12px;font-weight:600;min-width:22px;height:22px;padding:0 6px;border-radius:99px;display:inline-grid;place-items:center;background:var(--sunk);color:var(--muted)}
+.wcat:hover{border-color:var(--ink);box-shadow:0 14px 28px -14px rgba(18,17,16,.45)}
+.wcat[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wcat[aria-pressed="true"] .wn{background:var(--gold);color:var(--ink)}
+.wcat:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px}
+@keyframes wfloat{from{transform:translateY(-4px)}to{transform:translateY(5px)}}
+
+.stack.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px;margin-top:0}
+.wgrid .pcard{position:relative;top:auto;height:auto;min-height:0;margin:0;display:flex;flex-direction:column;border-radius:24px;transform:none!important;filter:none!important;box-shadow:0 18px 40px -30px rgba(18,17,16,.5);transition:transform .45s var(--ease),box-shadow .45s}
+.wgrid .pcard:hover{transform:translateY(-4px)!important;box-shadow:0 26px 50px -28px rgba(18,17,16,.55)}
+.wgrid .pvis{order:-1;aspect-ratio:16/11;min-height:0;flex:none}
+.wgrid .pinfo{padding:20px 22px 22px;gap:14px;flex:1;justify-content:space-between}
+.wgrid .pinfo>div:first-child{display:none}                                  /* no 01 / 08 numbers in a grid */
+.wgrid .pinfo>div:nth-child(2){gap:10px!important}
+.wgrid .pcard h3{font-size:clamp(24px,2.1vw,30px);line-height:1.05}
+.wgrid .pline{font-size:15.5px;max-width:none}
+.wgrid .pmeta{font-size:13px}
+.wgrid .pbuilt span{font-size:11.5px;padding:4px 9px}
+.wgrid .pgo{padding:10px 16px;font-size:14.5px}
+.wgrid .dev-desk{left:6%;top:9%;width:80%;border-radius:10px}
+.wgrid .dev-desk .fbar{height:18px;padding:0 8px;gap:4px} .wgrid .dev-desk .fbar i{width:6px;height:6px} .wgrid .dev-desk .fbar span{display:none}
+.wgrid .dev-phone{width:24%;right:5%;bottom:6%;border-radius:18px;padding:4px} .wgrid .dev-phone::before{top:8px;height:7px} .wgrid .dev-phone video{border-radius:14px}
+.wgrid .pvis.trio{gap:6px;padding:6px} .wgrid .pvis.trio img{border-radius:14px} .wgrid .trio-l{left:14px;bottom:14px;font-size:11px}
+.wgrid .pcard[hidden]{display:none}
+.wgrid .pcard.win{animation:win .5s var(--ease) both;animation-delay:calc(var(--o,0)*55ms)}
+@keyframes win{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+@media(max-width:599px){.wcats{flex-wrap:nowrap;overflow-x:auto;margin:0 -20px 22px;padding:8px 20px 12px;scrollbar-width:none}.wcats::-webkit-scrollbar{display:none}.wcat{flex:none}}
+@media(prefers-reduced-motion:reduce){.wcat{animation:none}.wgrid .pcard.win{animation:none}}
