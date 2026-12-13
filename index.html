@@ -23,9 +23,9 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/home.css?v=20261212n">
+<link rel="stylesheet" href="/assets/css/home.css?v=20261213d">
 <script src="/assets/js/opening.js?v=20261212f"></script>
-<script src="/assets/js/home.js?v=20261212n" defer></script>
+<script src="/assets/js/home.js?v=20261213d" defer></script>
 <script src="/assets/js/audit.js?v=20261212f" defer></script>
 <script type="application/ld+json">
 {
@@ -158,31 +158,73 @@
   </div>
 </div></section>
 
-<section class="sec answer" id="found" aria-labelledby="found-title"><div class="wrap">
-  <div class="ba" id="answer" data-q="[{&quot;q&quot;: &quot;florist near me&quot;, &quot;name&quot;: &quot;Florals by Italia&quot;, &quot;line&quot;: &quot;Florist · East LA · Order by text or Instagram&quot;, &quot;img&quot;: &quot;/assets/img/work/cover-florals.webp&quot;, &quot;site&quot;: &quot;floralsbyitalia.vercel.app&quot;}, {&quot;q&quot;: &quot;bengali sweets near me&quot;, &quot;name&quot;: &quot;Maa’s Mishti &amp; Bakes&quot;, &quot;line&quot;: &quot;Bengali sweets bakery · Los Angeles · Order online&quot;, &quot;img&quot;: &quot;/assets/img/work/cover-maas.webp&quot;, &quot;site&quot;: &quot;maa-mishti-bakes.vercel.app&quot;}, {&quot;q&quot;: &quot;poke bowl near me&quot;, &quot;name&quot;: &quot;Feisty Fish Poke&quot;, &quot;line&quot;: &quot;Poke spot · Los Angeles · Every dish with a photo and price&quot;, &quot;img&quot;: &quot;/assets/img/work/cover-feisty.webp&quot;, &quot;site&quot;: &quot;&quot;}]">
-    <p class="eyebrow">Get found</p>
-    <h2 id="found-title">When customers search,<br><em>be the answer.</em></h2>
-    <div class="ba-bar" aria-hidden="true"><span class="ba-g">⌕</span><span class="ba-typed"></span><span class="ba-caret"></span></div>
-    <div class="ba-qs" role="group" aria-label="Example searches"><button type="button" class="ba-q" aria-pressed="false">florist near me</button><button type="button" class="ba-q" aria-pressed="false">bengali sweets near me</button><button type="button" class="ba-q" aria-pressed="false">poke bowl near me</button></div>
-    <div class="ba-res" aria-live="polite">
-      <div class="ba-list">
-        <p class="ba-status" aria-hidden="true"><span class="ba-spin"></span><span class="ba-st">Searching…</span></p>
-        <div class="ba-card">
-          <small>Example result</small>
-          <p class="ba-site"><span class="ba-fav" aria-hidden="true"></span><span class="ba-dom"></span></p>
-          <b></b><span class="ba-line"></span>
-          <div class="ba-btns" aria-hidden="true"><span>Website</span><span>Call</span><span>Directions</span></div>
-          <div class="ba-acts"><a class="btn gold ba-inq" href="#contact">Push your business <span aria-hidden="true">→</span></a><button type="button" class="ba-see">See the project →</button></div>
-        </div>
-        <div class="ba-ghost" aria-hidden="true"><i></i><i></i></div>
-        <div class="ba-ghost" aria-hidden="true"><i></i><i></i></div>
-      </div>
-      <div class="ba-prev"><img src="/assets/img/work/cover-florals.webp" alt="" loading="lazy" width="1280" height="816"></div>
+<section class="sec mr" id="mirror" aria-labelledby="mirror-title"><div class="wrap">
+  <div class="mr-head">
+    <p class="eyebrow">See it for your business</p>
+    <h2 id="mirror-title">What would we build <em>for you?</em></h2>
+    <p class="mr-sub">Type your business name and pick what you do. You'll see a quick concept in seconds: your website, your Instagram, and you on Google. We get businesses found on Google, Instagram and AI search, then make sure every visit turns into a customer.</p>
+  </div>
+  <form class="mr-form" id="mr-form" autocomplete="off">
+    <div class="mr-name">
+      <label for="mr-in">Your business name</label>
+      <input id="mr-in" type="text" maxlength="32" placeholder="e.g. Rosa's Flowers" required>
     </div>
-    <div class="ba-cta"><p class="ba-note">We get businesses found on Google, Instagram and AI search, then make sure every visit turns into a customer.</p>
-      <a class="btn gold ba-inq" id="ba-inq" href="#contact">Push your business <span aria-hidden="true">→</span></a></div>
+    <div class="mr-types" id="mr-types" role="radiogroup" aria-label="What you do"></div>
+    <button class="btn gold mr-go" type="submit">Show me <span aria-hidden="true">→</span></button>
+  </form>
+  <div class="mr-out" id="mr-out" hidden>
+    <div class="mr-bar">
+      <span class="mr-label">Concept preview</span>
+      <span class="mr-status" id="mr-status" role="status"></span>
+      <button class="mr-look" id="mr-look" type="button">Try another look <span aria-hidden="true">↻</span></button>
+    </div>
+    <div class="mr-grid" aria-hidden="true">
+      <figure class="mk mk-web">
+        <div class="mk-chrome"><i></i><i></i><i></i><span class="mk-url" data-f="url"></span></div>
+        <div class="site">
+          <div class="site-nav"><b class="site-logo" data-f="name"></b><span class="site-links"></span><span class="site-btn" data-f="cta"></span></div>
+          <div class="site-hero">
+            <div class="site-copy"><p class="site-kick" data-f="type"></p><p class="site-h" data-f="head"></p><p class="site-p" data-f="line"></p><span class="site-cta" data-f="cta"></span></div>
+            <div class="site-art"><span class="site-mono" data-f="mono"></span><i class="o1"></i><i class="o2"></i><i class="o3"></i></div>
+          </div>
+        </div>
+        <figcaption>Website</figcaption>
+      </figure>
+      <figure class="mk mk-phone">
+        <div class="ph"><div class="ph-notch"></div>
+          <div class="site sm"><div class="site-nav"><b class="site-logo" data-f="name"></b><span class="ph-menu">☰</span></div>
+            <div class="site-art"><span class="site-mono" data-f="mono"></span><i class="o1"></i><i class="o2"></i></div>
+            <p class="site-h" data-f="head"></p><span class="site-cta" data-f="cta"></span></div>
+        </div>
+        <figcaption>On their phone</figcaption>
+      </figure>
+      <figure class="mk mk-ig">
+        <div class="ig"><div class="ig-top"><span class="ig-av" data-f="mono"></span><b data-f="handle"></b></div>
+          <div class="ig-img site"><span class="ig-big" data-f="name"></span><span class="ig-tag" data-f="post"></span></div>
+          <p class="ig-cap"><b data-f="handle"></b> <span data-f="line"></span></p></div>
+        <figcaption>Instagram post</figcaption>
+      </figure>
+      <figure class="mk mk-g">
+        <div class="g"><div class="g-q"><span class="g-ico">⌕</span><span data-f="query"></span></div>
+          <div class="g-res"><div class="g-site"><span class="g-fav site"><span data-f="mono"></span></span><span><b data-f="name"></b><small data-f="url"></small></span></div>
+            <p class="g-title" data-f="gtitle"></p><p class="g-line" data-f="line"></p></div>
+          <div class="g-ghost"></div><div class="g-ghost short"></div></div>
+        <figcaption>On Google</figcaption>
+      </figure>
+    </div>
+    <div class="mr-proof">
+      <a class="mr-real" id="mr-real" href="#work">
+        <img id="mr-real-img" alt="" width="140" height="105" loading="lazy">
+        <span><small id="mr-real-tag"></small><b id="mr-real-line"></b><em id="mr-real-go">See the real project →</em></span>
+      </a>
+      <div class="mr-ask">
+        <p>This is a quick concept. The real thing is designed around your business, your photos and your customers.</p>
+        <a class="btn gold mr-make" id="mr-make" href="#contact">Make it real <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
   </div>
 </div></section>
+
 <section class="sec help" id="help" aria-labelledby="help-title">
   <div class="wrap">
     <div class="sec-head"><div>

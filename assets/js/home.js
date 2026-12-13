@@ -159,42 +159,84 @@ if(deck&&tiles.length){
     f.scrollIntoView({behavior:still?'auto':'smooth',block:'start'});
     setTimeout(()=>{f.classList.remove('lit');void f.offsetWidth;f.classList.add('lit');f.querySelector('input')?.focus({preventScroll:true})},still?0:700);
     history.replaceState(null,'','#contact')});
+  // a stuck card reports where it is stuck, not where it sits in the page: measure it unstuck, then scroll so it just reaches its spot
   window.lumeraPick=name=>{const i=P.findIndex(p=>p.name===name);if(i<0)return;const c=cards[i];
-    scrollTo({top:deck.getBoundingClientRect().top+scrollY+(c.offsetTop-deck.offsetTop)-90,behavior:still?'auto':'smooth'})};
+    const stick=parseFloat(getComputedStyle(c).top)||0;c.style.position='static';const y=c.getBoundingClientRect().top+scrollY;c.style.position='';
+    scrollTo({top:y-(c.classList.contains('flat')?90:stick),behavior:still?'auto':'smooth'})};
 }
 
-// "be the answer": the search types itself, the results load, and one of our client projects pops up at the top. Then it moves
-// on to the next search, on its own, for as long as the section is on screen. Clicking a search types that one out the same way.
-// An illustration of what marketing does, not real rankings: the card says "Example result".
-const ans=document.getElementById('answer');
-if(ans){const Q=JSON.parse(ans.dataset.q),ty=ans.querySelector('.ba-typed'),res=ans.querySelector('.ba-res'),qs=[...ans.querySelectorAll('.ba-q')],st=ans.querySelector('.ba-st');
-  let qi=0,tt=[],onScreen=false;
-  const clear=()=>{tt.forEach(clearTimeout);tt=[]};
-  const later=(f,ms)=>tt.push(setTimeout(f,ms));
-  const fill=q=>{res.querySelector('b').textContent=q.name;res.querySelector('.ba-line').textContent=q.line;
-    res.querySelector('.ba-fav').textContent=q.name.charAt(0);const d=res.querySelector('.ba-site');d.hidden=!q.site;res.querySelector('.ba-dom').textContent=q.site||'';
-    const im=res.querySelector('.ba-prev img');im.src=q.img;im.alt=q.name+' website';
-    res.querySelector('.ba-see').onclick=()=>window.lumeraPick&&window.lumeraPick(q.name)};
-  const show=q=>{fill(q);res.classList.remove('search');res.classList.add('in')};
-  function run(i,hold){clear();qi=i;const q=Q[i];qs.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
-    if(still){ty.textContent=q.q;show(q);return}
-    res.classList.remove('in','search');
-    // erase what is there, type the new search, "search", pop the result, wait, go on to the next
-    const old=ty.textContent;let t=0;
-    for(let k=old.length;k>=0;k--)later(()=>{ty.textContent=old.slice(0,k)},t+=22);
-    t+=180;[...q.q].forEach((c,k)=>later(()=>{ty.textContent=q.q.slice(0,k+1)},t+=65));
-    later(()=>{st.textContent=`Searching “${q.q}”…`;res.classList.add('search')},t+=250);
-    later(()=>show(q),t+=900);
-    later(()=>{if(onScreen)run((qi+1)%Q.length)},t+(hold||4600));}
-  qs.forEach((b,j)=>b.addEventListener('click',()=>run(j,7000)));
-  run(0);
-  if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{const was=onScreen;onScreen=e.isIntersecting;
-    if(onScreen&&!was)run(qi);else if(!onScreen)clear()}),{threshold:.3}).observe(ans);
-  // "Push your business": the contact form, with the message started
-  ans.addEventListener('click',e=>{if(!e.target.closest('.ba-inq'))return;e.preventDefault();const f=document.getElementById('contact');if(!f)return;
-    const ta=f.querySelector('textarea');if(ta)ta.value='I want to push my business: more customers finding me on Google, Instagram and AI search. Can you help?';
+// "the mirror": type a business name and pick what you do; a concept website, phone, Instagram post and Google result appear
+// in that name with colors picked for the type. Each type points to our closest real project (or to all the work, if we have none).
+// "Make it real" opens the contact form with the message started. The link (?n=…&t=…#mirror) can be shared.
+const mr=document.getElementById('mirror');
+if(mr){
+  const T={
+    'Florist':{nav:['Bouquets','Weddings','About'],cta:'Order a bouquet',head:'Fresh flowers, arranged by hand.',line:'Bouquets for birthdays, weddings and just because.',post:'New this week',q:'florist near me',
+      real:['Florals by Italia','Client','/assets/img/home/florals-d.jpg'],looks:[['#F5D3E0','#3D0D27','#B0356B'],['#FFF7EE','#2B2118','#C0603A'],['#E4EEDF','#1E2B1E','#4F7A45']]},
+    'Restaurant':{nav:['Menu','Order','Hours'],cta:'See the menu',head:'Come hungry. Leave happy.',line:'Fresh food made to order, for dine-in or takeout.',post:'On the menu today',q:'restaurant near me',
+      real:['Feisty Fish Poke','Client','/assets/img/home/feisty-menu.webp'],looks:[['#FDDE59','#12151E','#E2462F'],['#16181D','#F4EEE4','#F2A33A'],['#F3ECE1','#231A14','#2F6B4F']]},
+    'Café':{nav:['Menu','Order ahead','Visit'],cta:'Order ahead',head:'Good coffee, close by.',line:'Coffee, matcha and something to eat with it.',post:'Fresh pour',q:'coffee shop near me',
+      real:['AGIIT Coffee','Concept','/assets/img/home/agiit-d.jpg'],looks:[['#2A231D','#F4EDE3','#D9A860'],['#F2EBDF','#2A1E15','#8A5A3B'],['#DCE4DA','#14201A','#3E6B4E']]},
+    'Bakery':{nav:['Today','Cakes','Visit'],cta:"See today's bakes",head:'Baked fresh every morning.',line:'Bread, pastries and cakes made in small batches.',post:'Out of the oven',q:'bakery near me',
+      real:["BB's Bakery",'Concept','/assets/img/home/bbs-d.jpg'],looks:[['#EFE5D3','#1B1712','#B5522E'],['#FBEFF0','#2A1A1D','#C9566E'],['#26211C','#F5ECDD','#E0A458']]},
+    'Sweets shop':{nav:['Sweets','Order','Catering'],cta:'Order sweets',head:'Sweets made the way we grew up with.',line:'Traditional sweets, made fresh for every occasion.',post:'Made fresh today',q:'sweet shop near me',
+      real:['Maa’s Mishti & Bakes','Client','/assets/img/home/maas-d.jpg'],looks:[['#415F4D','#FFFDF8','#E8B04B'],['#FFF4E4','#3A2314','#C2412D'],['#3B1F2B','#FCEFE6','#E79A6E']]},
+    'Jewelry':{nav:['Rings','Necklaces','Bracelets'],cta:'Shop the collection',head:'Pieces made to be kept.',line:'Fine jewelry for everyday and for the big days.',post:'New in',q:'jewelry store near me',
+      real:['SMJewelry','Concept','/assets/img/home/smj-yellow.webp'],looks:[['#E9DECD','#1D1712','#9C7A3C'],['#111111','#F1E9DC','#D9A860'],['#F4F1F6','#1E1A26','#6B4FA0']]},
+    'Salon':{nav:['Services','Team','Book'],cta:'Book a visit',head:'Look good. Feel better.',line:'Cuts, color and care from people who listen.',post:'Fresh look',q:'hair salon near me',
+      looks:[['#F3E6E1','#2B1B18','#B86B5A'],['#1A1A1A','#F2EEE8','#E7B7A3'],['#EAF0EE','#18221F','#2F7A6B']]},
+    'Gym':{nav:['Classes','Coaches','Join'],cta:'Book a class',head:'Train with people who care.',line:'Classes and coaching for every level.',post:'Class schedule',q:'gym near me',
+      looks:[['#121212','#F4F4F0','#D7FF3A'],['#EDEDE8','#141414','#E2462F'],['#0F1E3A','#F1F3F8','#3D7BFF']]},
+    'Other':{nav:['Services','About','Contact'],cta:'Get in touch',head:'Good work, done properly.',line:'Friendly service from people who know their stuff.',post:'Now open',q:'near me',
+      looks:[['#F4F1EC','#121110','#3346D3'],['#1C1B19','#F4F1EC','#D9A860'],['#E8EEF6','#13202F','#2F5FB3']]}
+  };
+  const g=id=>document.getElementById(id);
+  const form=g('mr-form'),inp=g('mr-in'),types=g('mr-types'),out=g('mr-out');
+  const PH='Your Business';
+  let type='Florist',look=0,cur=PH,mine=false,timer=0;
+  const btns=Object.keys(T).map(k=>{const b=document.createElement('button');b.type='button';b.textContent=k;b.setAttribute('role','radio');
+    b.setAttribute('aria-checked',k===type);b.addEventListener('click',()=>{type=k;look=0;btns.forEach(x=>x.setAttribute('aria-checked',x===b));render(true)});
+    types.appendChild(b);return b});
+  const slug=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/&/g,'and').replace(/[^a-z0-9]+/g,'')||'yourbusiness';
+  const lum=h=>{const n=parseInt(h.slice(1),16);const c=[n>>16&255,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+  const set=(f,v)=>out.querySelectorAll('[data-f="'+f+'"]').forEach(e=>{e.textContent=v});
+  function render(build){
+    const t=T[type],[b,f,a]=t.looks[look%t.looks.length],s=slug(cur),other=type==='Other';
+    out.style.setProperty('--b',b);out.style.setProperty('--f',f);out.style.setProperty('--a',a);out.style.setProperty('--ac',lum(a)>.4?'#121110':'#ffffff');
+    set('name',cur);set('mono',[...cur.trim()][0].toUpperCase());set('type',other?'Welcome':type);
+    set('head',t.head);set('line',t.line);set('cta',t.cta);set('post',t.post);set('url',s+'.com');set('handle','@'+s);
+    set('query',other?cur+' near me':t.q);set('gtitle',cur+' · '+(other?'Official site':type));
+    const links=out.querySelector('.site-links');links.textContent='';t.nav.forEach(x=>{const sp=document.createElement('span');sp.textContent=x;links.appendChild(sp)});
+    const img=g('mr-real-img'),r=t.real;
+    if(r){img.hidden=false;img.src=r[2];g('mr-real-tag').textContent='Closest real project · '+r[1];g('mr-real-line').textContent=r[0];g('mr-real-go').textContent='See it in our work →'}
+    else{img.hidden=true;g('mr-real-tag').textContent='Our work';g('mr-real-line').textContent='We haven’t shown a '+type.toLowerCase()+' project here yet.';g('mr-real-go').textContent='See all our work →'}
+    if(other){g('mr-real-line').textContent='Every business is different.'}
+    const done=mine?'Ready: '+cur+', as a concept.':'An example. Type your business name above to make it yours.';
+    if(!build){g('mr-status').textContent=done;return}
+    out.classList.remove('on');void out.offsetWidth;clearInterval(timer);
+    const steps=['Picking colors for a '+type.toLowerCase()+'…','Setting your name…','Building the website…','Making the phone and social versions…',done];
+    let i=0;g('mr-status').textContent=steps[0];
+    timer=setInterval(()=>{i++;g('mr-status').textContent=steps[i];if(i>=steps.length-1)clearInterval(timer)},still?0:420);
+    requestAnimationFrame(()=>out.classList.add('on'));
+  }
+  function go(scroll){const v=inp.value.trim();if(!v){inp.focus();return}
+    cur=v;mine=true;look=0;out.hidden=false;render(true);
+    history.replaceState(null,'','?n='+encodeURIComponent(v)+'&t='+encodeURIComponent(type)+'#mirror');
+    if(scroll)setTimeout(()=>out.scrollIntoView({behavior:still?'auto':'smooth',block:'start'}),60)}
+  form.addEventListener('submit',e=>{e.preventDefault();go(true)});
+  // the preview follows the name as it is typed; "Show me" builds it properly and makes the link shareable
+  inp.addEventListener('input',()=>{const v=inp.value.trim();cur=v||PH;mine=!!v;render(false)});
+  g('mr-look').addEventListener('click',()=>{look++;render(false)});
+  g('mr-real').addEventListener('click',e=>{const r=T[type].real;if(r&&window.lumeraPick){e.preventDefault();window.lumeraPick(r[0])}});
+  g('mr-make').addEventListener('click',e=>{e.preventDefault();const f=document.getElementById('contact');if(!f)return;
+    const ta=f.querySelector('textarea');if(ta)ta.value=mine?'Hi, I run '+cur+' ('+(type==='Other'?'a business':type.toLowerCase())+'). I saw the concept on your site and want to make it real.':'Hi, I saw the concept on your site and would like something like it for my business.';
     f.scrollIntoView({behavior:still?'auto':'smooth',block:'start'});
     setTimeout(()=>{f.classList.remove('lit');void f.offsetWidth;f.classList.add('lit');f.querySelector('input')?.focus({preventScroll:true})},still?0:700);
     history.replaceState(null,'','#contact')});
+  const q=new URLSearchParams(location.search),n=(q.get('n')||'').trim();
+  if(n){inp.value=n.slice(0,32);if(T[q.get('t')]){type=q.get('t');btns.forEach(x=>x.setAttribute('aria-checked',x.textContent===type))}
+    go(false);requestAnimationFrame(()=>mr.scrollIntoView({block:'start'}))}
+  // no name yet: show an example straight away, and let it build itself the first time the section comes into view
+  else{out.hidden=false;render(false);
+    if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();if(!mine)render(true)}},{threshold:.2});io.observe(out)}else out.classList.add('on')}
 }
-

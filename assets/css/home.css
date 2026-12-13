@@ -592,51 +592,7 @@ h2,.pcard h3,.foot-top h2{font-weight:600;letter-spacing:-.035em}
 }
 @media (prefers-reduced-motion:reduce){.xp-view,.xp-info,.xp-desk,.xp-phone{transition:none}}
 
-/* "be the answer" (2026-12-12): a search types itself and one of our client projects comes up */
-.answer{background:var(--surface)}
-.ba{text-align:center;max-width:900px;margin:auto}
-.ba h2{margin:0;font:700 clamp(36px,5vw,68px)/1 var(--display);letter-spacing:-.04em}.ba h2 em{font-style:normal;color:var(--cobalt)}
-.ba-bar{display:flex;align-items:center;gap:12px;margin:34px auto 14px;max-width:620px;height:62px;padding:0 24px;border-radius:999px;border:1px solid var(--line);background:#fff;box-shadow:0 14px 40px -20px rgba(18,17,16,.35);font-size:clamp(17px,1.6vw,20px);text-align:left}
-.ba-g{color:var(--cobalt);font-size:24px}.ba-caret{width:2px;height:24px;background:var(--ink);animation:bacaret 1s steps(1) infinite}@keyframes bacaret{50%{opacity:0}}
-.ba-qs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:26px}
-.ba-q{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px var(--sans);cursor:pointer}
-.ba-q[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.ba-res{display:grid;grid-template-columns:1fr 1.1fr;gap:18px;text-align:left;align-items:start}
-.ba-list{display:grid;gap:10px;position:relative}
-.ba-status{display:flex;align-items:center;gap:10px;margin:0;height:0;overflow:hidden;font-size:14px;color:var(--muted);transition:height .3s var(--ease)}
-.ba-res.search .ba-status{height:22px}
-.ba-spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--cobalt-soft);border-top-color:var(--cobalt);animation:baspin .7s linear infinite}
-@keyframes baspin{to{transform:rotate(360deg)}}
-/* the result pops up: a little overshoot, then a cobalt ring that fades */
-.ba-card{position:relative;border:1px solid var(--line);border-radius:20px;padding:20px 22px;display:grid;gap:5px;align-content:start;background:#fff;
-  opacity:0;transform:translateY(16px) scale(.94);transform-origin:50% 100%;transition:opacity .3s,transform .55s cubic-bezier(.34,1.56,.64,1),box-shadow .5s}
-.ba-res.in .ba-card{opacity:1;transform:none;box-shadow:0 24px 50px -24px rgba(51,70,211,.45)}
-.ba-card::after{content:"";position:absolute;inset:-1px;border-radius:inherit;border:2px solid var(--cobalt);opacity:0;pointer-events:none}
-.ba-res.in .ba-card::after{animation:baring 1.4s .2s ease-out}
-@keyframes baring{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.06)}}
-.ba-card small{font:600 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#1a7f37}
-.ba-site{display:flex;align-items:center;gap:8px;margin:4px 0 0;font-size:13px;color:var(--muted)}.ba-site[hidden]{display:none}
-.ba-fav{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--cobalt-soft);color:var(--cobalt);font:700 12px var(--sans)}
-.ba-card b{font:700 23px/1.15 var(--display);letter-spacing:-.02em;color:var(--cobalt)}.ba-line{color:var(--muted);font-size:14.5px}
-.ba-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ba-btns span{font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--cobalt)}
-.ba-acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:12px}
-.ba-acts .ba-inq{min-height:46px;padding:0 20px;font-size:15px}
-.ba-see{justify-self:start;padding:0;border:0;background:none;font:600 15px var(--sans);color:var(--ink);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
-/* the other results: grey and nameless, they load in behind ours */
-.ba-ghost{display:grid;gap:8px;padding:16px 22px;border-radius:16px;border:1px solid var(--line);background:var(--bg);opacity:0;transform:translateY(10px);transition:opacity .4s,transform .5s var(--ease)}
-.ba-ghost i{display:block;height:10px;border-radius:6px;background:linear-gradient(90deg,var(--sunk) 0%,#f7f4ef 50%,var(--sunk) 100%);background-size:200% 100%;animation:bashim 1.4s linear infinite}
-.ba-ghost i:first-child{width:46%;height:12px}.ba-ghost i:last-child{width:78%}
-@keyframes bashim{to{background-position:-200% 0}}
-.ba-res.search .ba-ghost,.ba-res.in .ba-ghost{opacity:.7;transform:none}.ba-res.in .ba-ghost:nth-of-type(3){opacity:.45}
-.ba-res.search .ba-ghost{transition-delay:.1s}
-.ba-prev{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--sunk);aspect-ratio:16/10.2}
-.ba-prev img{width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transform:scale(1.04);transition:opacity .5s .15s,transform .8s .15s var(--ease)}
-.ba-res.in .ba-prev img{opacity:1;transform:none}
-.ba-cta{display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:28px}
-.ba-note{max-width:52ch;color:var(--muted)}.ba-cta .ba-note{margin:0}
-@media(max-width:699px){.ba-res{grid-template-columns:1fr}.ba-cta .ba-inq{display:none}.ba-cta{margin-top:18px}.ba-acts{justify-content:space-between}.ba-prev{order:-1;aspect-ratio:16/9}.ba-bar{height:54px}.ba-ghost:nth-of-type(3){display:none}}
-@media (prefers-reduced-motion:reduce){.ba-card,.ba-ghost,.ba-prev img{transition:none}.ba-caret,.ba-spin,.ba-ghost i,.ba-res.in .ba-card::after{animation:none}}
-#work,#found{scroll-margin-top:64px}
+#work,#mirror{scroll-margin-top:64px}
 @media(max-width:999px){.xp-view{height:min(74vw,330px);transition:height .4s var(--ease),opacity .22s,transform .22s}.xp-stage[data-v="phone"] .xp-view,.xp-stage[data-v="gal"] .xp-view{height:min(118vw,440px)}}
 
 /* a form we send someone to flashes gold once */
@@ -710,3 +666,119 @@ h2,.pcard h3,.foot-top h2{font-weight:600;letter-spacing:-.035em}
 .hw-does + .hw-sub{margin-top:18px;font-size:15px;color:rgba(255,255,255,.7)}
 @media(max-width:600px){.hw-does{gap:6px;margin-top:20px}.hw-does li{padding:7px 11px;font-size:12.5px}}
 .dk.flat{position:relative;top:auto}
+
+/* "The Mirror": type your business name and pick what you do; a concept website, phone, Instagram post and Google result
+   appear in your name and colors. Brand colors come in as --b (background), --f (ink), --a (accent), --ac (text on accent). */
+#mirror .mr-head{max-width:780px}
+#mirror .mr-head h2{margin:10px 0 0;font:700 clamp(40px,5.4vw,80px)/.96 var(--display);letter-spacing:-.05em}
+#mirror .mr-head h2 em{font-style:normal;color:var(--cobalt)}
+.mr-sub{font-size:18px;line-height:1.5;color:var(--muted);margin:18px 0 0;max-width:560px}
+.mr-form{margin-top:34px;display:grid;gap:18px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;max-width:860px}
+.mr-name label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px}
+.mr-name input{width:100%;box-sizing:border-box;font:600 26px/1.2 var(--display);border:0;border-bottom:2px solid var(--ink);border-radius:0;padding:6px 0;background:transparent;color:var(--ink)}
+.mr-name input:focus{outline:none;border-color:var(--cobalt)}
+.mr-name input:focus-visible{outline:2px solid var(--cobalt);outline-offset:4px}
+.mr-types{display:flex;flex-wrap:wrap;gap:8px}
+.mr-types button{font:500 15px var(--sans);border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:10px 16px;cursor:pointer;transition:background .18s,color .18s,border-color .18s}
+.mr-types button:hover{border-color:var(--ink)}
+.mr-types button[aria-checked=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.mr-go{justify-self:start;min-height:50px;padding:0 26px}
+.mr-out{margin-top:40px;scroll-margin-top:90px}
+.mr-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.mr-label{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;background:var(--ink);color:#fff;border-radius:999px;padding:7px 12px}
+.mr-status{font-size:14px;color:var(--muted)}
+.mr-look{margin-left:auto;font:500 14px var(--sans);border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:9px 16px;cursor:pointer}
+.mr-look:hover{background:var(--ink);color:#fff}
+.mr-grid{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:18px;align-items:start}
+#mirror .mk{margin:0;opacity:0;transform:translateY(18px) scale(.98);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+#mirror .mr-out.on .mk{opacity:1;transform:none}
+#mirror .mr-out.on .mk:nth-child(2){transition-delay:.12s}
+#mirror .mr-out.on .mk:nth-child(3){transition-delay:.24s}
+#mirror .mr-out.on .mk:nth-child(4){transition-delay:.36s}
+#mirror .mk figcaption{font-size:13px;color:var(--muted);margin-top:8px}
+#mirror .mk-web{grid-column:1 / span 2}
+#mirror .mk-phone{grid-column:3;grid-row:1 / span 2;display:flex;flex-direction:column;align-items:center}
+#mirror .site{background:var(--b);color:var(--f);transition:background .5s,color .5s}
+#mirror .mk-chrome{background:#fff;border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;display:flex;align-items:center;gap:6px;padding:10px 14px}
+#mirror .mk-chrome i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+#mirror .mk-url{margin-left:12px;flex:1;min-width:0;background:var(--bg);border-radius:999px;font-size:12px;color:var(--muted);padding:5px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mirror .mk-web .site{border:1px solid var(--line);border-radius:0 0 16px 16px;padding:18px 26px 34px;min-height:330px}
+#mirror .site-nav{display:flex;align-items:center;gap:18px}
+#mirror .site-logo{font:700 19px var(--display);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+#mirror .site-links{display:flex;gap:16px;font-size:13px;opacity:.75;margin-left:auto}
+#mirror .site-btn{font-size:12px;font-weight:600;background:var(--f);color:var(--b);border-radius:999px;padding:7px 12px;white-space:nowrap}
+#mirror .site-hero{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:center;margin-top:34px}
+#mirror .site-kick{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.7;margin:0 0 10px}
+#mirror .site-h{font:600 clamp(28px,3.2vw,46px)/1.02 var(--display);letter-spacing:-.03em;margin:0}
+#mirror .site-p{font-size:15px;line-height:1.5;opacity:.8;margin:14px 0 18px;max-width:34ch}
+#mirror .site-cta{display:inline-block;font-size:14px;font-weight:600;background:var(--a);color:var(--ac);border-radius:999px;padding:11px 18px}
+#mirror .site-art{position:relative;aspect-ratio:1;justify-self:center;width:100%;max-width:250px}
+#mirror .site-art i{position:absolute;border-radius:50%;background:var(--a);transition:background .5s}
+#mirror .site-art .o1{inset:8%;opacity:.2}
+#mirror .site-art .o2{width:34%;height:34%;right:0;top:4%;opacity:.55}
+#mirror .site-art .o3{width:22%;height:22%;left:4%;bottom:6%;opacity:.85}
+#mirror .site-mono{position:absolute;inset:0;display:grid;place-items:center;font:700 clamp(60px,8vw,110px)/1 var(--display);letter-spacing:-.05em;z-index:1}
+#mirror .ph{width:100%;max-width:260px;aspect-ratio:9/19;border:10px solid var(--ink);border-radius:38px;overflow:hidden;position:relative;background:var(--ink)}
+#mirror .ph-notch{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:34%;height:18px;background:var(--ink);border-radius:12px;z-index:2}
+#mirror .site.sm{height:100%;padding:34px 16px 16px;display:flex;flex-direction:column;gap:14px;border-radius:28px}
+#mirror .site.sm .site-logo{font-size:15px;max-width:80%}
+#mirror .ph-menu{margin-left:auto;font-size:14px}
+#mirror .site.sm .site-art{max-width:170px;margin:6px auto 0}
+#mirror .site.sm .site-mono{font-size:68px}
+#mirror .site.sm .site-h{font-size:24px}
+#mirror .site.sm .site-cta{align-self:flex-start;font-size:13px}
+#mirror .ig,#mirror .g{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#mirror .ig-top{display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:13px;min-width:0}
+#mirror .ig-av{width:28px;height:28px;flex:none;border-radius:50%;background:var(--a);color:var(--ac);display:grid;place-items:center;font:700 13px var(--display)}
+#mirror .ig-img{aspect-ratio:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:18px;gap:12px}
+#mirror .ig-big{font:700 clamp(24px,2.6vw,34px)/1 var(--display);letter-spacing:-.03em;overflow-wrap:anywhere}
+#mirror .ig-tag{font-size:12px;font-weight:600;background:var(--a);color:var(--ac);border-radius:999px;padding:6px 12px}
+#mirror .ig-cap{font-size:13px;line-height:1.45;padding:10px 12px;margin:0;overflow-wrap:anywhere}
+#mirror .g{padding:16px}
+#mirror .g-q{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:10px 14px;font-size:14px}
+#mirror .g-ico{font-size:16px;color:var(--muted)}
+#mirror .g-res{margin-top:16px;padding:12px;border-radius:12px;box-shadow:0 0 0 2px var(--cobalt)}
+#mirror .g-site{display:flex;gap:10px;align-items:center;font-size:13px;min-width:0}
+#mirror .g-site small{display:block;color:var(--muted);font-size:12px}
+#mirror .g-fav{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;font:700 12px var(--display);border:1px solid var(--line)}
+#mirror .g-title{color:var(--cobalt);font-size:18px;margin:8px 0 4px;overflow-wrap:anywhere}
+#mirror .g-line{font-size:13px;color:var(--muted);margin:0}
+#mirror .g-ghost{height:12px;border-radius:6px;background:var(--sunk);margin:16px 12px 0}
+#mirror .g-ghost.short{width:60%}
+.mr-proof{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px}
+.mr-real{display:flex;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;color:inherit;text-decoration:none}
+.mr-real:hover{border-color:var(--ink)}
+.mr-real img{width:140px;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:top;border-radius:10px;background:var(--sunk);flex:none}
+.mr-real img[hidden]{display:none}
+.mr-real small{display:block;font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.mr-real b{display:block;font:600 18px/1.25 var(--display);margin:4px 0 8px}
+.mr-real em{font-style:normal;color:var(--cobalt);font-weight:600;font-size:14px}
+.mr-ask{background:var(--ink);color:var(--bg);border-radius:16px;padding:20px}
+.mr-ask p{margin:0 0 14px;line-height:1.5;color:#cfc8bd}
+.mr-make{min-height:50px;padding:0 24px}
+@media (max-width:899px){
+  .mr-grid{grid-template-columns:1fr 1fr}
+  #mirror .mk-web,#mirror .mk-g{grid-column:1 / -1}
+  #mirror .mk-phone{grid-column:1;grid-row:auto}
+  .mr-proof{grid-template-columns:1fr}
+}
+@media (max-width:599px){
+  .mr-form{padding:16px}
+  .mr-name input{font-size:22px}
+  .mr-types button{padding:9px 13px;font-size:14px}
+  .mr-go{width:100%;justify-content:center}
+  #mirror .mk-web .site{padding:14px 16px 22px;min-height:0}
+  #mirror .site-links{display:none}
+  #mirror .site-hero{grid-template-columns:1fr;margin-top:20px}
+  #mirror .mk-web .site-art{max-width:150px;order:-1}
+  #mirror .mk-phone,#mirror .mk-ig{grid-column:1 / -1}
+  #mirror .ph{max-width:230px}
+  .mr-look{margin-left:0}
+  .mr-real img{width:96px}
+}
+@media (prefers-reduced-motion:reduce){#mirror .mk,#mirror .site,#mirror .site-art i{transition:none}}
+/* the Mirror sits on white (where "be the answer" was), so it reads as its own chapter after the stack */
+#mirror{background:var(--surface)}
+#mirror .mr-form,#mirror .mr-real{background:var(--bg)}
+#mirror .mr-types button{background:var(--surface)}
+#mirror .mr-types button[aria-checked=true]{background:var(--ink)}
