@@ -463,3 +463,43 @@ h2,.pcard h3,.foot-top h2{font-weight:600;letter-spacing:-.035em}
 @keyframes win{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
 @media(max-width:599px){.wcats{flex-wrap:nowrap;overflow-x:auto;margin:0 -20px 22px;padding:8px 20px 12px;scrollbar-width:none}.wcats::-webkit-scrollbar{display:none}.wcat{flex:none}}
 @media(prefers-reduced-motion:reduce){.wcat{animation:none}.wgrid .pcard.win{animation:none}}
+
+/* header logo: the wing (assets/img/wing.svg) */
+.logo{display:inline-flex;align-items:center;gap:9px} .logo .wing{width:30px;height:30px;color:var(--ink);flex:none}
+
+/* hero v4 (2026-12-12): the promise is the headline, proof under the buttons, the story with its four steps on the right,
+   and LUMERA as a big cropped band closing the hero */
+.hero4{min-height:0;display:block;padding:clamp(28px,6vh,72px) 0 0}
+.hero4 .hero-row{margin-top:0;align-items:center}
+@media(min-width:900px){.hero4 .hero-row{grid-template-columns:1fr 1.08fr;gap:clamp(40px,5vw,80px)}}
+.hero4 .hero-copy{gap:22px}
+.kicker{display:inline-flex;align-items:center;gap:10px;justify-self:start;max-width:100%;padding:6px 14px 6px 7px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--ink-2);box-shadow:0 10px 24px -18px rgba(18,17,16,.4)}
+.kicker .wing{width:26px;height:26px;flex:none;color:var(--ink);background:var(--bg);border-radius:50%;padding:3px}
+.hero4 .hero-copy .lead{font-size:clamp(42px,5.4vw,84px);line-height:.98;letter-spacing:-.04em;font-weight:600;max-width:12ch;margin:0}
+.hero4 .rot{padding-bottom:.12em}
+.hero4 .hero-sub{max-width:42ch}
+.proof{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:2px 0 0;font-size:14px}
+.proof span{width:100%;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.proof a{text-decoration:none;padding:7px 12px;border-radius:999px;background:color-mix(in srgb,var(--surface) 70%,transparent);border:1px solid var(--line);font-weight:600;transition:border-color .3s,background .3s}
+.proof a:hover{border-color:var(--ink);background:var(--surface)}
+.hero4 .scene-wrap{display:grid;gap:14px}
+.hero4 .steps3{grid-template-columns:repeat(4,1fr);max-width:none;gap:8px}
+.hero4 .steps3 li{flex-direction:column;align-items:flex-start;gap:8px;padding:12px 12px 14px;border-radius:16px;background:color-mix(in srgb,var(--surface) 45%,transparent);border:1px solid var(--line)}
+.hero4 .steps3 li.on{background:var(--surface);border-color:transparent}
+.hero4 .steps3 i{width:26px;height:26px;font-size:12px;margin:0}
+.hero4 .steps3 b{font-size:15.5px;line-height:1.2}
+.hero4 .steps3 span{font-size:13px;line-height:1.35}
+.hero4 .word{display:flex;justify-content:space-between;width:100%;margin:clamp(36px,6vh,72px) 0 -.13em;font-size:calc(min(100vw - 40px,1360px) / 3.72);line-height:.8;letter-spacing:-.06em;color:var(--ink)}
+@media(min-width:900px){.hero4 .word{font-size:calc(min(100vw - 80px,1360px) / 3.72)}}
+@media(max-width:899px){
+  .hero4{padding-top:22px}
+  .hero4 .hero-copy{gap:18px}
+  .kicker{font-size:13px}
+  .hero4 .hero-copy .lead{font-size:clamp(38px,11vw,56px);max-width:none}
+  .hero4 .steps3{grid-template-columns:1fr 1fr}
+  .hero4 .steps3 li{flex-direction:row;align-items:flex-start;gap:10px;padding:10px 11px}
+  .hero4 .steps3 b{font-size:14.5px} .hero4 .steps3 span{font-size:12.5px}
+  .sec{padding:72px 0}
+}
+.hero4 .wrap{max-width:1240px}                                                /* line up with the header and every other section */
+.hero4 .word,.hero4 .word:is(*){font-size:calc((min(100vw,1240px) - 2 * var(--g)) / 3.72)}

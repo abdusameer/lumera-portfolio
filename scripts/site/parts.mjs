@@ -10,7 +10,7 @@ export const ARROW = '<span aria-hidden="true">→</span>';
 export const OUT = '<span aria-hidden="true">↗</span>';
 export const NEW_TAB = '<span class="visually-hidden"> (opens in a new tab)</span>';
 
-const owl = '<svg viewBox="0 0 1000 1000" aria-hidden="true" focusable="false"><use href="/assets/img/owl.svg#owl"/></svg>';
+const owl = '<svg viewBox="0 0 104 104" aria-hidden="true" focusable="false"><use href="/assets/img/wing.svg#wing"/></svg>';
 
 const NAV = [
   ['/services/', 'Services', 'services'],
