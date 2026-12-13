@@ -130,7 +130,7 @@ if(deck&&tiles.length){
       href:go&&go.tagName==='A'?go.getAttribute('href'):'',go:go?go.textContent.replace('↗','').trim():''}});
   const vt=m=>`<video muted loop playsinline preload="none" poster="${m.poster}" src="${m.src}" aria-hidden="true"></video>`;
   deck.innerHTML=P.map((p,i)=>`<li class="dk" style="--i:${i}"><article class="dk-card" style="--bg-c:${p.bg};--fg-c:${p.fg}" aria-labelledby="dk${i}">
-    <header class="dk-tab"><span class="n">${String(i+1).padStart(2,'0')}</span><span class="t">${esc(p.name)}</span><span class="g">${esc(p.tag)}${p.biz?' · '+esc(p.biz):''}</span></header>
+    <header class="dk-tab"><span class="n">${String(i+1).padStart(2,'0')}</span><span class="t">${esc(p.name)}</span><span class="g">${esc(p.tag)}${p.biz?'<span class="gb"> · '+esc(p.biz)+'</span>':''}</span></header>
     <div class="dk-body"><div class="dk-info"><p class="dk-meta">${esc(p.meta)}</p><h3 id="dk${i}">${esc(p.name)}</h3><p class="dk-line">${esc(p.line)}</p>
       <ul class="dk-built">${p.built.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>
       <div class="dk-acts"><a class="dk-want" href="#contact" data-m="${esc(p.m||'')}">I want one like this <span aria-hidden="true">→</span></a>${p.href?`<a class="dk-see" href="${p.href}" target="_blank" rel="noopener">${esc(p.go)} <span aria-hidden="true">↗</span></a>`:''}</div>
@@ -149,8 +149,12 @@ if(deck&&tiles.length){
     if(f!==front||!near){front=f;cards.forEach((c,i)=>c.querySelectorAll('video').forEach(v=>{if(i===front&&near&&!still){v.preload='auto';v.play().catch(()=>{})}else v.pause()}))}};
   const ask=()=>{if(!raf)raf=requestAnimationFrame(tick)};
   // a card taller than the screen would hide its own buttons under the next one: those cards scroll normally instead
-  const fitCheck=()=>{cards.forEach(c=>{c.classList.remove('flat');const top=parseFloat(getComputedStyle(c).top)||0;
-    if(c.firstElementChild.offsetHeight>innerHeight-top-12)c.classList.add('flat')});ask()};
+  // all or nothing, so the stack never switches halfway down
+  const fitCheck=()=>{cards.forEach(c=>c.classList.remove('flat'));
+    const tooTall=cards.some(c=>{const k=c.firstElementChild,b=k.querySelector('.dk-body');
+      const i=k.querySelector('.dk-info');
+      return k.offsetHeight>innerHeight-(parseFloat(getComputedStyle(c).top)||0)-12||(b&&i&&i.getBoundingClientRect().bottom>b.getBoundingClientRect().bottom+1)});
+    cards.forEach(c=>c.classList.toggle('flat',tooTall));ask()};
   addEventListener('scroll',ask,{passive:true});addEventListener('resize',fitCheck);fitCheck();
   if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{near=e.isIntersecting;front=-2;ask()}),{threshold:0}).observe(deck);
   // "I want one like this" and "Inquire now": the contact form with the message started
