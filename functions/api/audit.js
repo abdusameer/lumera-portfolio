@@ -11,6 +11,7 @@
 import { normalize, fetchPage, loadRobots, AuditError } from './_audit/fetch-site.js';
 import { extract, pickSubpages } from './_audit/extract.js';
 import { writeResult, WriteError, STANDARD_LIMITS } from './_audit/write.js';
+import { rulesResult } from './_audit/rules.js';
 
 const CACHE_TTL = 7 * 86400, COUNT_TTL = 2 * 86400;
 const VERSION = 1;
@@ -19,13 +20,16 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), { status
 const fail = (code, message, status) => json({ error: code, message }, status);
 const today = () => new Date().toISOString().slice(0, 10);
 const caps = env => ({ day: Number(env.AUDIT_DAILY_CAP) || 20, ip: Number(env.AUDIT_IP_CAP) || 3 });
-const ready = env => !!(env.ANTHROPIC_API_KEY && env.TURNSTILE_SECRET && env.TURNSTILE_SITE_KEY && env.AUDIT_KV);
-const getCount = async (env, key) => Number(await env.AUDIT_KV.get(key)) || 0;
+// The audit runs on plain checks (rules.js) and needs no keys at all. Each extra is used only when it is set up in Cloudflare:
+//   ANTHROPIC_API_KEY  a written-up result instead of the plain checks   TURNSTILE_*  a bot check   AUDIT_KV  daily limits and remembered results
+const ready = () => true;
+const ai = env => !!env.ANTHROPIC_API_KEY;
+const bots = env => !!(env.TURNSTILE_SECRET && env.TURNSTILE_SITE_KEY);
+const getCount = async (env, key) => env.AUDIT_KV ? Number(await env.AUDIT_KV.get(key)) || 0 : 0;
 
 export async function onRequestGet({ env }) {
-  if (!ready(env)) return json({ open: false, reason: 'unavailable' });
   const used = await getCount(env, `count:day:${today()}`);
-  return json(used >= caps(env).day ? { open: false, reason: 'limit_day' } : { open: true, siteKey: env.TURNSTILE_SITE_KEY });
+  return json(used >= caps(env).day ? { open: false, reason: 'limit_day' } : { open: true, siteKey: bots(env) ? env.TURNSTILE_SITE_KEY : null });
 }
 
 export async function onRequestPost(context) {
@@ -41,11 +45,11 @@ export async function onRequestPost(context) {
   try { target = normalize(body && body.url); } catch (e) { return fail(e.code || 'invalid_url', e.message, 400); }
 
   const ip = request.headers.get('cf-connecting-ip') || '';
-  if (!(await turnstileOk(env, body.token, ip))) return fail('bot_check', "We couldn't confirm the check was started by a person. Please try again.", 403);
+  if (bots(env) && !(await turnstileOk(env, body.token, ip))) return fail('bot_check', "We couldn't confirm the check was started by a person. Please try again.", 403);
 
   // a result from the last 7 days costs nothing to show again
-  const cacheKey = `cache:v${VERSION}:${target.key}`;
-  const hit = await env.AUDIT_KV.get(cacheKey, 'json');
+  const cacheKey = `cache:v${VERSION}${ai(env) ? '' : 'r'}:${target.key}`;
+  const hit = env.AUDIT_KV ? await env.AUDIT_KV.get(cacheKey, 'json') : null;
   if (hit) return json({ result: { ...hit, remembered: true } });
 
   const date = today(), ipKey = `count:ip:${date}:${await hashIp(ip, date, env)}`, dayKey = `count:day:${date}`;
@@ -60,10 +64,10 @@ export async function onRequestPost(context) {
     try {
       const result = await run(env, target, send, async () => {
         // counted only once the site has been read and the paid step is about to run
-        await Promise.all([env.AUDIT_KV.put(ipKey, String(ipUsed + 1), { expirationTtl: COUNT_TTL }), env.AUDIT_KV.put(dayKey, String((await getCount(env, dayKey)) + 1), { expirationTtl: COUNT_TTL })]);
+        if (env.AUDIT_KV) await Promise.all([env.AUDIT_KV.put(ipKey, String(ipUsed + 1), { expirationTtl: COUNT_TTL }), env.AUDIT_KV.put(dayKey, String((await getCount(env, dayKey)) + 1), { expirationTtl: COUNT_TTL })]);
       });
       const { debug, ...kept } = result;
-      if (!result.dryRun) await env.AUDIT_KV.put(cacheKey, JSON.stringify(kept), { expirationTtl: CACHE_TTL });
+      if (!result.dryRun && env.AUDIT_KV) await env.AUDIT_KV.put(cacheKey, JSON.stringify(kept), { expirationTtl: CACHE_TTL });
       await send({ type: 'result', result: env.AUDIT_DEBUG === '1' ? result : kept });
     } catch (e) {
       const known = e instanceof AuditError || e instanceof WriteError;
@@ -114,6 +118,13 @@ async function run(env, target, send, reserve) {
   // local development only: AUDIT_DRY_RUN='1' stops here and returns the extracted facts, with nothing counted or paid for
   if (env.AUDIT_DRY_RUN === '1') return { dryRun: true, version: VERSION, checkedAt: new Date().toISOString(), site: { address: target.key, url: home.url, name: '' }, sections: { clear: [], confusing: [], fix_first: [], lumera_help: [] }, notChecked: STANDARD_LIMITS, pages: pages.map(p => ({ role: p.role, url: p.facts.url })), debug: { facts: pages.map(p => ({ role: p.role, ...p.facts })), text: pages.map(p => p.text) } };
   await reserve();
+  if (!ai(env)) {
+    await send({ type: 'progress', text: 'Checking the basics' });
+    const { not_checked, site_name, ...sections } = rulesResult(pages);
+    return { version: VERSION, checkedAt: new Date().toISOString(), site: { address: target.key, url: home.url, name: site_name },
+      pages: pages.map(p => ({ role: p.role, url: p.facts.url })), sections, notChecked: [...STANDARD_LIMITS, ...not_checked],
+      debug: { facts: pages.map(p => ({ role: p.role, ...p.facts })) } };
+  }
   await send({ type: 'progress', text: 'Writing your results' });
   const beat = setInterval(() => send({ type: 'progress', text: 'Still writing your results', ping: true }), 12000);
   let w;
@@ -143,6 +154,6 @@ async function turnstileOk(env, token, ip) {
 
 // the per-visitor count is kept under a one-way hash of the IP address and the date, never the address itself
 async function hashIp(ip, date, env) {
-  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${env.IP_HASH_SALT || env.TURNSTILE_SECRET}|${date}|${ip}`));
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${env.IP_HASH_SALT || env.TURNSTILE_SECRET || 'lumera'}|${date}|${ip}`));
   return btoa(String.fromCharCode(...new Uint8Array(d).slice(0, 12))).replace(/[+/=]/g, c => ({ '+': '-', '/': '_', '=': '' })[c]);
 }

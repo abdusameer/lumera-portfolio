@@ -76,7 +76,7 @@
   const prepare = () => ready || (ready = (async () => {
     const r = await fetch(API, { headers: { accept: 'application/json' } });
     const cfg = r.ok && /json/.test(r.headers.get('content-type') || '') ? await r.json() : { open: false, reason: 'unavailable' };
-    if (!cfg.open) return cfg;
+    if (!cfg.open || !cfg.siteKey) return cfg;   // no site key: the server runs without a bot check
     await new Promise((res, rej) => {
       if (window.turnstile) return res();
       const s = doc.createElement('script');
@@ -114,10 +114,13 @@
     try {
       const cfg = await prepare();
       if (!cfg.open) return fallback(REASON[cfg.reason] || REASON.unavailable);
-      say('Confirming you’re a person');
-      const t = await Promise.race([tokenNow(), new Promise(res => setTimeout(() => res(''), 30000))]);
-      if (!t) { err.textContent = "We couldn't confirm the check was started by a person. Please try again."; return; }
-      token = ''; if (widget !== null) window.turnstile.reset(widget);   // each confirmation is used once
+      let t = '';
+      if (cfg.siteKey) {
+        say('Confirming you’re a person');
+        t = await Promise.race([tokenNow(), new Promise(res => setTimeout(() => res(''), 30000))]);
+        if (!t) { err.textContent = "We couldn't confirm the check was started by a person. Please try again."; return; }
+        token = ''; if (widget !== null) window.turnstile.reset(widget);   // each confirmation is used once
+      }
       say('Sending your address');
       const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: site, token: t }) });
       let final = null;

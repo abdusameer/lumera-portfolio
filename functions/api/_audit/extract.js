@@ -24,6 +24,7 @@ export async function extract(page) {
     lang: null, title: '', metaDescription: null, viewport: null, generator: null,
     headings: [], nav: [], ctas: [], phoneLinks: [], emailLinks: [], forms: [], fieldsOutsideForms: [],
     images: { total: 0, missingAlt: 0, emptyAlt: 0, missingAltExamples: [] }, iframes: [], addressElements: [], structuredData: [],
+    reviewLinks: [], socialLinks: [], mapLinks: [], ratingData: null,
   };
   const links = [];                     // every link, for finding the contact and services pages
   const labels = new Map();             // label[for] -> text
@@ -116,8 +117,13 @@ export async function extract(page) {
     const href = l.href.trim(), t = cap(l.text, 80);
     if (/^tel:/i.test(href)) { if (f.phoneLinks.length < 10) f.phoneLinks.push({ number: decodeSafe(href.slice(4)), text: t }); continue; }
     if (/^mailto:/i.test(href)) { if (f.emailLinks.length < 10) f.emailLinks.push({ address: decodeSafe(href.slice(7).split('?')[0]), text: t }); continue; }
-    if (!t) continue;
     let abs = null; try { abs = new URL(href, base).href; } catch {}
+    // links out to reviews, social profiles and maps, which a visitor uses to decide whether to trust and find the business
+    if (abs) { const h = new URL(abs).hostname.replace(/^www\./, '').toLowerCase(), pth = new URL(abs).pathname.toLowerCase();
+      if (/(^|\.)(yelp\.com|tripadvisor\.[a-z.]+|trustpilot\.com|bbb\.org|angi\.com|homeadvisor\.com|thumbtack\.com|nextdoor\.com)$/.test(h) || /review/.test(pth) || /(^|\.)google\.[a-z.]+$/.test(h) && /review|lrd=/.test(abs) || /^g\.page$/.test(h) && /review/.test(abs)) { if (f.reviewLinks.length < 6) f.reviewLinks.push({ site: h, text: t }); }
+      else if (/(^|\.)(instagram\.com|facebook\.com|fb\.com|tiktok\.com|x\.com|twitter\.com|linkedin\.com|youtube\.com|pinterest\.com|threads\.net)$/.test(h)) { const k = h.split('.').slice(-2)[0]; if (!f.socialLinks.includes(k)) f.socialLinks.push(k); }
+      else if (/^(maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl|g\.page|maps\.apple\.com)$/.test(h) || /(^|\.)google\.[a-z.]+$/.test(h) && pth.startsWith('/maps')) { if (f.mapLinks.length < 4) f.mapLinks.push(t || h); } }
+    if (!t) continue;
     if (l.inNav && !seenNav.has(t + abs) && f.nav.length < 40) { seenNav.add(t + abs); f.nav.push({ text: t, href: abs }); }
     if ((CTA_CLASS.test(l.cls) || ACTION.test(t)) && t.length <= 60 && !seenCta.has(t.toLowerCase()) && f.ctas.length < 30) { seenCta.add(t.toLowerCase()); f.ctas.push({ kind: 'link', text: t, href: abs }); }
   }
@@ -136,6 +142,9 @@ export async function extract(page) {
   f.hoursText = findHours(lines);
   f.phonesInText = uniq(full.match(/(?:\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]?\d{3}[\s.-]\d{4}\b/g) || []).slice(0, 6);
   f.emailsInText = uniq(full.match(/\b[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\b/gi) || []).slice(0, 6);
+  const cy = [...full.matchAll(/(?:©|\(c\)|copyright)\s*(?:\d{4}\s*[-–]\s*)?(\d{4})/gi)].map(m => +m[1]).filter(y => y > 1990 && y < 2100);
+  f.copyrightYear = cy.length ? Math.max(...cy) : null;
+  f.mentionsReviews = /\b(testimonials?|(customer|client|google|yelp|our|read (our )?|5-star|five-star)\s+reviews?|what (our )?(customers|clients|guests|patients) (say|are saying)|rated \d(\.\d)?|\d(\.\d)? stars?)\b|★/i.test(full);
   f.likelyNeedsJavaScript = f.wordCount < 80 && (rootDiv || scriptCount > 5);
   return { facts: f, text: full, links };
 }
@@ -178,6 +187,7 @@ function parseLd(raw, f) {
     if (Array.isArray(n)) return n.forEach(x => walk(x, depth + 1));
     if (n['@graph']) walk(n['@graph'], depth + 1);
     const type = [].concat(n['@type'] || []).join(', ');
+    if (n.aggregateRating && !f.ratingData) f.ratingData = { value: n.aggregateRating.ratingValue ?? null, count: n.aggregateRating.reviewCount ?? n.aggregateRating.ratingCount ?? null };
     if (type && (n.address || n.telephone || n.openingHours || n.openingHoursSpecification)) {
       const addr = typeof n.address === 'string' ? n.address : n.address && [n.address.streetAddress, n.address.addressLocality, n.address.addressRegion, n.address.postalCode].filter(Boolean).join(', ');
       const hours = n.openingHours ? [].concat(n.openingHours).join('; ') : n.openingHoursSpecification ? [].concat(n.openingHoursSpecification).map(s => `${[].concat(s.dayOfWeek || []).map(d => String(d).split('/').pop()).join(',')} ${s.opens || ''}-${s.closes || ''}`).join('; ') : null;
