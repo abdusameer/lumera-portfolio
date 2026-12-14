@@ -15,6 +15,7 @@ document.getElementById('ef').addEventListener('submit',e=>{e.preventDefault();c
 // work grid: every project at once; the floating category pills narrow it down, and a tile's recordings play only while it is on screen
 const tiles=[...document.querySelectorAll('.wgrid .pcard')], cats=[...document.querySelectorAll('.wcat')], wlive=document.getElementById('wlive');
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PHONE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>';
 cats.forEach(b=>{const f=b.dataset.f,n=f==='all'?tiles.length:tiles.filter(t=>t.dataset.cat.split(' ').includes(f)).length;
   b.querySelector('.wn').textContent=n;if(!n)b.hidden=true;});
 cats.forEach(b=>b.addEventListener('click',()=>{const f=b.dataset.f;
@@ -116,10 +117,11 @@ if(xp&&tiles.length){
   window.lumeraPick=name=>{const p=P.find(x=>x.name===name);if(!p)return;cats[0]?.click();pick(p.i);document.getElementById('work').scrollIntoView({behavior:still?'auto':'smooth'})};
 }
 
-// "the stack": every project is a big card in its own color, built from the work cards above (the no-JS fallback). Scrolling
-// brings the next card up over the last; the covered ones sink back a little. Recordings play only on the card in front.
-const deck=document.getElementById('deck');
-if(deck&&tiles.length){
+// "the folders": every project is a colored folder, built from the work cards above (the no-JS fallback). On a computer the
+// folders are tabs over one big panel, and the tour moves to the next one every few seconds until the visitor takes over.
+// On a phone they are a file drawer: tap a folder to pull it open. Recordings play only in the open folder, while it is on screen.
+const fold=document.getElementById('fold');
+if(fold&&tiles.length){
   const esc=x=>x.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const honest={Client:'A real client of ours.',Concept:'A concept we designed to show what’s possible.',Demo:'A working demo you can try.'};
   const P=tiles.map(t=>{const q=s=>t.querySelector(s),vs=[...t.querySelectorAll('.devs video')],go=q('.pgo');
@@ -129,44 +131,91 @@ if(deck&&tiles.length){
       imgs:[...t.querySelectorAll('.trio img')].map(m=>({src:m.getAttribute('src'),alt:m.getAttribute('alt')})),
       href:go&&go.tagName==='A'?go.getAttribute('href'):'',go:go?go.textContent.replace('↗','').trim():''}});
   const vt=m=>`<video muted loop playsinline preload="none" poster="${m.poster}" src="${m.src}" aria-hidden="true"></video>`;
-  deck.innerHTML=P.map((p,i)=>`<li class="dk" style="--i:${i}"><article class="dk-card" style="--bg-c:${p.bg};--fg-c:${p.fg}" aria-labelledby="dk${i}">
-    <header class="dk-tab"><span class="n">${String(i+1).padStart(2,'0')}</span><span class="t">${esc(p.name)}</span><span class="g">${esc(p.tag)}${p.biz?'<span class="gb"> · '+esc(p.biz)+'</span>':''}</span></header>
-    <div class="dk-body"><div class="dk-info"><p class="dk-meta">${esc(p.meta)}</p><h3 id="dk${i}">${esc(p.name)}</h3><p class="dk-line">${esc(p.line)}</p>
+  fold.innerHTML=P.map((p,i)=>`<button type="button" class="fd-h" id="fdh${i}" aria-expanded="false" aria-controls="fdb${i}" style="--bg-c:${p.bg};--fg-c:${p.fg};--i:${i}"><span class="t">${esc(p.name)}</span><small>${esc(p.tag)}</small></button>
+    <div class="fd-b" id="fdb${i}" role="region" aria-labelledby="fdh${i}" hidden style="--bg-c:${p.bg};--fg-c:${p.fg}"><div class="dk-body"><div class="dk-info"><p class="dk-meta">${esc(p.meta)}</p><h3>${esc(p.name)}</h3><p class="dk-line">${esc(p.line)}</p>
       <ul class="dk-built">${p.built.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>
       <div class="dk-acts"><a class="dk-want" href="#contact" data-m="${esc(p.m||'')}">I want one like this <span aria-hidden="true">→</span></a>${p.href?`<a class="dk-see" href="${p.href}" target="_blank" rel="noopener">${esc(p.go)} <span aria-hidden="true">↗</span></a>`:''}</div>
       <p class="dk-honest">${honest[p.tag]||''}</p></div>
     <div class="dk-media">${p.vids.length?`<div class="dk-desk"><div class="fbar"><i></i><i></i><i></i><span>${esc(p.bar)}</span></div>${vt(p.vids[0])}</div>${p.vids[1]?`<div class="dk-phone">${vt(p.vids[1])}</div>`:''}`
-      :`<div class="dk-trio">${p.imgs.map(m=>`<img src="${m.src}" alt="${esc(m.alt)}" loading="lazy">`).join('')}</div>`}</div></div>
-  </article></li>`).join('')+`<li class="dk-end"><span>Have a project like these?</span><a class="btn gold dk-inq" href="#contact" data-m="">Inquire now <span aria-hidden="true">→</span></a></li>`;
-  const cards=[...deck.querySelectorAll('.dk')];
-  document.getElementById('stack').hidden=true;deck.hidden=false;
-  // how far each card is covered by the next one (0 to 1): it sinks back that much. The front card plays its recordings.
-  let raf=0,front=-1,near=false;
-  const tick=()=>{raf=0;const H=innerHeight;let f=0;
-    cards.forEach((c,i)=>{const r=c.getBoundingClientRect();if(r.top<H*.55)f=i;
-      const n=cards[i+1];let t=0;if(n&&!still&&!c.classList.contains('flat')&&!n.classList.contains('flat')){const nr=n.getBoundingClientRect(),h=r.height||1;t=Math.min(1,Math.max(0,(r.top+h-nr.top)/h))}
-      c.firstElementChild.style.setProperty('--t',t.toFixed(3))});
-    if(f!==front||!near){front=f;cards.forEach((c,i)=>c.querySelectorAll('video').forEach(v=>{if(i===front&&near&&!still){v.preload='auto';v.play().catch(()=>{})}else v.pause()}))}};
-  const ask=()=>{if(!raf)raf=requestAnimationFrame(tick)};
-  // a card taller than the screen would hide its own buttons under the next one: those cards scroll normally instead
-  // all or nothing, so the stack never switches halfway down
-  const fitCheck=()=>{cards.forEach(c=>c.classList.remove('flat'));
-    const tooTall=cards.some(c=>{const k=c.firstElementChild,b=k.querySelector('.dk-body');
-      const i=k.querySelector('.dk-info');
-      return k.offsetHeight>innerHeight-(parseFloat(getComputedStyle(c).top)||0)-12||(b&&i&&i.getBoundingClientRect().bottom>b.getBoundingClientRect().bottom+1)});
-    cards.forEach(c=>c.classList.toggle('flat',tooTall));ask()};
-  addEventListener('scroll',ask,{passive:true});addEventListener('resize',fitCheck);fitCheck();
-  if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{near=e.isIntersecting;front=-2;ask()}),{threshold:0}).observe(deck);
+      :`<div class="dk-trio">${p.imgs.map(m=>`<img src="${m.src}" alt="${esc(m.alt)}" loading="lazy">`).join('')}</div>`}</div></div></div>`).join('')+`<span class="fd-prog" aria-hidden="true"><i></i></span>`;
+  fold.insertAdjacentHTML('afterend',`<div class="dk-end"><span>Have a project like these?</span><a class="btn gold dk-inq" href="#contact" data-m="">Inquire now <span aria-hidden="true">→</span></a></div>`);
+  const heads=[...fold.querySelectorAll('.fd-h')],bodies=[...fold.querySelectorAll('.fd-b')],prog=fold.querySelector('.fd-prog i');
+  const wide=matchMedia('(min-width:900px)');
+  let cur=-1,near=false;
+  const play=()=>bodies.forEach((b,i)=>b.querySelectorAll('video').forEach(v=>{if(i===cur&&near&&!still){v.preload='auto';v.play().catch(()=>{})}else v.pause()}));
+  // open one folder (or, on a phone, close the open one). A drawer folder above the tapped one closing would pull the page up,
+  // so the tapped folder is held where it was.
+  function open(i,keepClosed){const h=heads[i],y=h.getBoundingClientRect().top;
+    cur=(cur===i&&!wide.matches&&!keepClosed)?-1:i;
+    heads.forEach((x,j)=>{x.setAttribute('aria-expanded',j===cur);bodies[j].hidden=j!==cur});
+    fold.classList.toggle('none',cur<0);
+    if(!wide.matches){const d=h.getBoundingClientRect().top-y;if(Math.abs(d)>1)scrollBy({top:d,behavior:'instant'})}
+    play()}
+  document.getElementById('stack').hidden=true;fold.hidden=false;
+  // the tour: computers only (on a phone, opening folders by itself would move the page), and it stops for good once the visitor picks
+  const DWELL=7000;let tour=!still,tourT;
+  const arm=()=>{clearTimeout(tourT);prog.style.animation='none';fold.classList.toggle('touring',tour&&wide.matches);
+    if(!tour||!near||!wide.matches)return;void prog.offsetWidth;prog.style.animation=`xpprog ${DWELL}ms linear forwards`;
+    tourT=setTimeout(()=>{open((cur+1)%P.length,true);arm()},DWELL)};
+  const stop=()=>{if(tour){tour=false;arm()}};
+  fold.addEventListener('pointerdown',stop,true);fold.addEventListener('click',stop,true);fold.addEventListener('keydown',e=>{if(e.key!=='Tab')stop()},true);
+  heads.forEach((h,i)=>{h.addEventListener('click',()=>open(i));
+    h.addEventListener('keydown',e=>{if(!wide.matches)return;const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();const j=(i+d+P.length)%P.length;open(j,true);heads[j].focus()})});
+  wide.addEventListener('change',()=>{if(wide.matches&&cur<0)open(0,true);arm()});
+  open(0,true);
+  if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{near=e.isIntersecting;play();arm()}),{threshold:.2}).observe(fold);
   // "I want one like this" and "Inquire now": the contact form with the message started
-  deck.addEventListener('click',e=>{const a=e.target.closest('.dk-want,.dk-inq');if(!a)return;e.preventDefault();const f=document.getElementById('contact');if(!f)return;
+  fold.parentNode.addEventListener('click',e=>{const a=e.target.closest('.dk-want,.dk-inq');if(!a)return;e.preventDefault();const f=document.getElementById('contact');if(!f)return;
     const ta=f.querySelector('textarea');if(ta&&a.dataset.m)ta.value=a.dataset.m;
     f.scrollIntoView({behavior:still?'auto':'smooth',block:'start'});
     setTimeout(()=>{f.classList.remove('lit');void f.offsetWidth;f.classList.add('lit');f.querySelector('input')?.focus({preventScroll:true})},still?0:700);
     history.replaceState(null,'','#contact')});
-  // a stuck card reports where it is stuck, not where it sits in the page: measure it unstuck, then scroll so it just reaches its spot
-  window.lumeraPick=name=>{const i=P.findIndex(p=>p.name===name);if(i<0)return;const c=cards[i];
-    const stick=parseFloat(getComputedStyle(c).top)||0;c.style.position='static';const y=c.getBoundingClientRect().top+scrollY;c.style.position='';
-    scrollTo({top:y-(c.classList.contains('flat')?90:stick),behavior:still?'auto':'smooth'})};
+  // "See it in our work" from the mirror: open that folder and bring it into view
+  window.lumeraPick=name=>{const i=P.findIndex(p=>p.name===name);if(i<0)return;stop();open(i,true);
+    const el=wide.matches?fold:heads[i];scrollTo({top:el.getBoundingClientRect().top+scrollY-90,behavior:still?'auto':'smooth'})};
+}
+
+// packages: a 3D carousel built from the package cards (which stay as the no-JS fallback). Arrows, swipe or the dots turn it;
+// the card in front flips to show what's included. It turns by itself while on screen until the visitor takes over.
+const packs=document.querySelector('.packs');
+if(packs){
+  const K=[...packs.querySelectorAll('.pack')].map(k=>{const pr=k.querySelector('.price'),sm=pr.querySelector('small');
+    return{name:k.querySelector('h3').textContent,hot:k.classList.contains('hot'),quote:pr.classList.contains('quote'),
+      price:pr.firstChild.textContent.trim(),small:sm?sm.textContent:'',items:[...k.querySelectorAll('li')].map(l=>l.textContent),
+      mail:k.querySelector('a[href^="mailto:"]')?.getAttribute('href')||'',ig:k.querySelector('a[href*="instagram.com"]')?.getAttribute('href')||''}});
+  const esc=x=>x.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const n=K.length,step=360/n,rad=Math.round(140/Math.tan(Math.PI/n))+40;
+  const wrap=document.createElement('div');wrap.className='pc-wrap';
+  wrap.innerHTML=`<div class="pc-stage"><div class="pc">${K.map((k,j)=>`<div class="pc-c${k.hot?' hot':''}" style="transform:rotateY(${j*step}deg) translateZ(${rad}px)" aria-label="${esc(k.name)}"><div class="pc-in">
+    <div class="pc-f"><h3>${esc(k.name)}</h3>${k.quote?`<p class="pc-pr q">${esc(k.price)}</p><p class="pc-sub">${esc(k.small)}</p>`:`<p class="pc-pr">${esc(k.price)}<small>${esc(k.small)}</small></p><p class="pc-sub">Setup included</p>`}
+      <button type="button" class="pc-flip">See what’s included <span aria-hidden="true">↻</span></button></div>
+    <div class="pc-b"><h3>${esc(k.name)}</h3><ul>${k.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+      <div class="pc-acts">${k.hot?`<a class="lv lv-call sm" href="#contact" data-m="Hi, I’d like to get started with the AI Receptionist."><span class="lv-o">${PHONE}</span><span class="lv-t"><small>Incoming call</small>Get started</span></a>`
+        :`${k.mail?`<a class="lv lv-id sm" href="${k.mail}"><span class="lv-o">L</span><span class="lv-t"><small>New message</small>Email us</span></a>`:''}${k.ig?`<a class="lv lv-id sm gold" href="${k.ig}" target="_blank" rel="noopener"><span class="lv-o">L</span><span class="lv-t"><small>@lumeracreative.agency</small>Instagram</span></a>`:''}`}</div>
+      <button type="button" class="pc-flip back">Back <span aria-hidden="true">↻</span></button></div></div></div>`).join('')}</div></div>
+    <div class="pc-ctl"><button type="button" class="pc-nav" data-d="-1" aria-label="Previous package">←</button><div class="pc-dots">${K.map((k,j)=>`<button type="button" aria-label="${esc(k.name)}" data-j="${j}"></button>`).join('')}</div><button type="button" class="pc-nav" data-d="1" aria-label="Next package">→</button></div>
+    <p class="pc-name" aria-live="polite"></p>`;
+  packs.after(wrap);packs.hidden=true;
+  const ring=wrap.querySelector('.pc'),cs=[...ring.children],dots=[...wrap.querySelectorAll('.pc-dots button')],nm=wrap.querySelector('.pc-name');
+  let i=0,spin=!still,spinT,on=false;
+  const k=()=>((i%n)+n)%n;
+  const set=()=>{ring.style.transform=`translateZ(${-rad}px) rotateY(${-i*step}deg)`;const f=k();nm.textContent=`${K[f].name} · ${f+1} of ${n}`;
+    cs.forEach((c,j)=>{c.classList.remove('flip');c.classList.toggle('side',j!==f);c.inert=j!==f;c.setAttribute('aria-hidden',j!==f)});
+    dots.forEach((d,j)=>d.setAttribute('aria-current',j===f))};
+  const arm=()=>{clearInterval(spinT);if(spin&&on)spinT=setInterval(()=>{i++;set()},4500)};
+  const stop=()=>{if(spin){spin=false;arm()}};
+  ['pointerdown','click','keydown'].forEach(ev=>wrap.addEventListener(ev,stop,true));
+  wrap.querySelectorAll('.pc-nav').forEach(b=>b.addEventListener('click',()=>{i+=+b.dataset.d;set()}));
+  dots.forEach(d=>d.addEventListener('click',()=>{const j=+d.dataset.j;let dd=j-k();if(dd>n/2)dd-=n;if(dd<-n/2)dd+=n;i+=dd;set()}));
+  ring.addEventListener('click',e=>{const a=e.target.closest('a');const c=e.target.closest('.pc-c');if(!c||cs.indexOf(c)!==k())return;
+    if(a){if(a.dataset.m!==undefined&&a.getAttribute('href')==='#contact'){e.preventDefault();const f=document.getElementById('contact'),ta=f?.querySelector('textarea');if(ta)ta.value=a.dataset.m;
+      f?.scrollIntoView({behavior:still?'auto':'smooth',block:'start'});setTimeout(()=>{f?.classList.remove('lit');void f?.offsetWidth;f?.classList.add('lit');f?.querySelector('input')?.focus({preventScroll:true})},still?0:700)}return}
+    c.classList.toggle('flip');const fb=c.querySelector(c.classList.contains('flip')?'.pc-flip.back':'.pc-flip:not(.back)');if(e.target.closest('.pc-flip'))fb?.focus({preventScroll:true})});
+  let sx=null,sy=0;const st=wrap.querySelector('.pc-stage');
+  st.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  st.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){i+=dx<0?1:-1;set()}},{passive:true});
+  set();
+  if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{on=e.isIntersecting;arm()}),{threshold:.4}).observe(st);
 }
 
 // "the mirror": type a business name and pick what you do; a concept website, phone, Instagram post and Google result appear
