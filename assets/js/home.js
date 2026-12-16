@@ -286,6 +286,14 @@ if(mr){
     f.scrollIntoView({behavior:still?'auto':'smooth',block:'start'});
     setTimeout(()=>{f.classList.remove('lit');void f.offsetWidth;f.classList.add('lit');f.querySelector('input')?.focus({preventScroll:true})},still?0:700);
     history.replaceState(null,'','#contact')});
+  // phones: the four mockups become one swipeable board, one big mockup at a time, with tabs to jump between them
+  {const grid=out.querySelector('.mr-grid'),mks=[...grid.children],tabs=document.createElement('div');
+    tabs.className='mr-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Concept views');
+    const tb=mks.map((m,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');
+      b.textContent=m.querySelector('figcaption').textContent.replace('On their phone','Phone').replace('Instagram post','Instagram').replace('On Google','Google');
+      b.setAttribute('aria-selected',i===0);b.addEventListener('click',()=>grid.scrollTo({left:mks[i].offsetLeft-grid.offsetLeft,behavior:still?'auto':'smooth'}));tabs.appendChild(b);return b});
+    grid.before(tabs);let raf=0;
+    grid.addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const i=Math.round(grid.scrollLeft/grid.clientWidth);tb.forEach((b,j)=>b.setAttribute('aria-selected',j===i))})},{passive:true})}
   const q=new URLSearchParams(location.search),n=(q.get('n')||'').trim();
   if(n){inp.value=n.slice(0,32);if(T[q.get('t')]){type=q.get('t');btns.forEach(x=>x.setAttribute('aria-checked',x.textContent===type))}
     go(false);requestAnimationFrame(()=>mr.scrollIntoView({block:'start'}))}
